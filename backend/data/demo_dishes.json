@@ -1,0 +1,10 @@
+[
+ {"id":"demo-paneer","restaurant_id":"demo-r1","name":"Spicy Paneer Bowl","cuisine":"North Indian","diet":"veg","jain_friendly":false,"spice_level":"high","allergens":["milk"],"price":249,"prep_minutes":15,"rating":4.5},
+ {"id":"demo-peanut","restaurant_id":"demo-r1","name":"Peanut Rice","diet":"veg","spice_level":"medium","allergens":["groundnuts"],"price":199,"prep_minutes":10,"rating":4.2},
+ {"id":"demo-jain","restaurant_id":"demo-r1","name":"Jain Rice","diet":"veg","jain_friendly":true,"spice_level":"low","allergens":[],"price":150,"prep_minutes":10,"rating":4.4},
+ {"id":"demo-chicken","restaurant_id":"demo-r1","name":"Chicken Curry","diet":"nonveg","spice_level":"high","allergens":[],"price":259,"prep_minutes":20,"rating":4.5},
+ {"id":"demo-egg","restaurant_id":"demo-r1","name":"Egg Rice","diet":"eggetarian","spice_level":"medium","allergens":["egg"],"price":180,"prep_minutes":12,"rating":4.2},
+ {"id":"demo-unknown","restaurant_id":"demo-r1","name":"Unknown Allergen Rice","diet":"veg","spice_level":"low","allergens":null,"price":90,"prep_minutes":10,"rating":4.1},
+ {"id":"demo-closed","restaurant_id":"demo-r2","name":"Dosa","diet":"veg","spice_level":"low","allergens":[],"price":120,"prep_minutes":10,"rating":4.1},
+ {"id":"demo-mumbai","restaurant_id":"demo-r3","name":"Mumbai Thali","diet":"veg","spice_level":"medium","allergens":[],"price":220,"prep_minutes":15,"rating":4.2}
+]

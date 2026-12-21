@@ -1,0 +1,118 @@
+"""Load normalized JSON/CSV catalogue files. Demo data is intentionally synthetic."""
+import argparse
+import csv
+import json
+from pathlib import Path
+from pydantic import BaseModel, Field, ConfigDict
+from .db import Base, engine, SessionLocal
+from .models import Restaurant, Dish
+from .commerce import paise
+from .schemas import Diet
+
+class RestaurantInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, allow_inf_nan=False)
+    id: str = Field(min_length=1,max_length=100)
+    name: str = Field(min_length=1,max_length=200)
+    city: str
+    cuisine: list[str]
+    description: str = ""
+    rating: float = Field(ge=0,le=5)
+    is_open: bool
+    latitude: float | None = Field(default=None,ge=-90,le=90)
+    longitude: float | None = Field(default=None,ge=-180,le=180)
+    distance_km: float | None = Field(default=None,ge=0)
+
+class DishInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, allow_inf_nan=False)
+    id: str = Field(min_length=1,max_length=100)
+    restaurant_id: str
+    name: str = Field(min_length=1,max_length=200)
+    cuisine: str = ""
+    diet: Diet
+    jain_friendly: bool = False
+    spice_level: str
+    allergens: list[str] | None = None
+    price: float = Field(gt=0,le=100000)
+    prep_minutes: int = Field(ge=0,le=300)
+    rating: float = Field(default=0,ge=0,le=5)
+    available: bool = True
+
+def read_rows(path):
+    path=Path(path)
+    if path.suffix.lower()==".csv":
+        with path.open(encoding="utf-8-sig",newline="") as f:
+            rows=list(csv.DictReader(f))
+    else:
+        with path.open(encoding="utf-8-sig") as f:
+            rows=json.load(f)
+        if isinstance(rows,dict):
+            rows=rows.get("restaurants",rows.get("dishes",rows.get("data")))
+    if not isinstance(rows,list):
+        raise ValueError(f"Expected a list in {path}")
+    return rows
+
+def normalize_row(row, restaurant):
+    row=dict(row)
+    aliases={"restaurant_id":"id","cuisines":"cuisine","open":"is_open","lat":"latitude","lng":"longitude","lon":"longitude"} if restaurant else {
+        "dish_id":"id","menu_item_id":"id","prep_time":"prep_minutes","prep_time_minutes":"prep_minutes","is_jain":"jain_friendly","is_available":"available","diet_type":"diet"}
+    for old,new in aliases.items():
+        if old in row and new not in row:
+            row[new]=row[old]
+    for key in ("id","restaurant_id"):
+        if key in row:
+            row[key]=str(row[key])
+    if not restaurant and "diet" not in row and "is_veg" in row:
+        is_veg=str(row["is_veg"]).casefold() in {"true","1","yes"}
+        row["diet"]="veg" if is_veg else "nonveg"
+    if not restaurant and "diet" in row:
+        row["diet"]={"vegetarian":"veg","non-veg":"nonveg","non vegetarian":"nonveg","non-vegetarian":"nonveg","egg":"eggetarian"}.get(str(row["diet"]).casefold(),str(row["diet"]).casefold())
+    for key in ("cuisine",) if restaurant else ("allergens",):
+        if isinstance(row.get(key),str):
+            raw=row[key].strip()
+            if not raw and key=="allergens":
+                row[key]=None
+            elif raw.startswith("["):
+                row[key]=json.loads(raw)
+            else:
+                row[key]=[x.strip() for x in raw.replace("|",",").split(",") if x.strip()]
+    for key in ("latitude","longitude","distance_km"):
+        if row.get(key)=="":
+            row[key]=None
+    return row
+
+def load_catalogue(db, restaurants, dishes):
+    rs=[RestaurantInput.model_validate(normalize_row(row,True)) for row in restaurants]
+    ds=[DishInput.model_validate(normalize_row(row,False)) for row in dishes]
+    if len({r.id for r in rs})!=len(rs) or len({d.id for d in ds})!=len(ds):
+        raise ValueError("Duplicate catalogue identifiers")
+    for r in rs:
+        db.merge(Restaurant(**r.model_dump()))
+    db.flush()
+    for d in ds:
+        values=d.model_dump()
+        values["price_paise"]=paise(values.pop("price"))
+        if values["price_paise"] <= 0:
+            raise ValueError("Dish price must be at least one paisa")
+        db.merge(Dish(**values))
+    db.commit()
+    return len(rs),len(ds)
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--restaurants")
+    parser.add_argument("--dishes")
+    parser.add_argument("--demo",action="store_true")
+    args=parser.parse_args()
+    if args.demo:
+        root=Path(__file__).resolve().parent.parent/"data"
+        args.restaurants=root/"demo_restaurants.json"
+        args.dishes=root/"demo_dishes.json"
+    if not args.restaurants or not args.dishes:
+        parser.error("Provide --restaurants and --dishes, or --demo")
+    Base.metadata.create_all(engine)
+    with SessionLocal() as db:
+        r,d=load_catalogue(db,read_rows(args.restaurants),read_rows(args.dishes))
+    print(f"Imported {r} restaurants and {d} dishes")
+
+if __name__=="__main__":
+    main()
