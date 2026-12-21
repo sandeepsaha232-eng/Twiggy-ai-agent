@@ -1,4 +1,6 @@
 import os
+import asyncio
+import logging
 import secrets
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -11,12 +13,36 @@ from .db import Base, engine, get_db
 from .models import User, Dish, CartItem, Order, Token, now
 from .schemas import Profile, Signup, Login, AddItem, SetQuantity, PlaceOrder, HighValueApproval, Diet
 from .security import current_user, issue_token, password_hash, verify_password, bearer, digest
+from .mcp_server import mcp
+from .db import SessionLocal
 
 @asynccontextmanager
 async def lifespan(app):
     Base.metadata.create_all(engine)
-    yield
+    if os.getenv("AUTO_SEED_SYNTHETIC","true").lower()=="true":
+        from .models import Restaurant
+        from .catalogue import generate
+        from .seed import load_catalogue
+        with SessionLocal() as db:
+            if not db.scalar(select(Restaurant.id).limit(1)):
+                load_catalogue(db,*generate())
+    async def scheduler():
+        from .features import dispatch_due
+        def tick():
+            with SessionLocal() as db: dispatch_due(db)
+        while True:
+            try: await asyncio.to_thread(tick)
+            except Exception: logging.exception("Schedule dispatch failed")
+            await asyncio.sleep(5)
+    async with mcp.session_manager.run():
+        task=asyncio.create_task(scheduler())
+        try: yield
+        finally:
+            task.cancel()
+            try: await task
+            except asyncio.CancelledError: pass
 
+mcp_app = mcp.streamable_http_app()
 app = FastAPI(title="Twiggy Commerce API", version="0.1.0", lifespan=lifespan)
 Db = Annotated[Session, Depends(get_db)]
 Auth = Annotated[User, Depends(current_user)]
@@ -171,3 +197,153 @@ def cancel(order_id: str, db: Db, user: Auth):
     o.cancelled_at=now()
     db.commit()
     return c.order_view(o)
+
+from fastapi.responses import Response
+from typing import Literal
+from . import features as f
+from .schemas import CartRules,Coupon,ScheduleOrder,FeastCreate,GuardianReport,GuardianAccept
+from .models import ScheduledOrder,Feast,Recovery
+
+@app.put("/api/cart/constraints")
+def constraints(p: CartRules,db: Db,user: Auth):
+    return f.set_rules(db,user,p.model_dump(exclude_none=True))
+
+@app.get("/api/value")
+def values(db: Db,user: Auth):
+    return f.value_quote(db,user)
+
+@app.put("/api/cart/coupon")
+def apply_coupon(p: Coupon,db: Db,user: Auth):
+    return f.coupon(db,user,p.code)
+
+@app.get("/api/portions")
+def smart_portions(user: Auth,people: int=Query(1,ge=1,le=100),servings_per_item: float=Query(1,gt=0,le=20),appetite: Literal["light","regular","hearty"]="regular"):
+    return f.portions(people,servings_per_item,appetite)
+
+@app.post("/api/calendar/orders",status_code=201)
+def schedule_order(p: ScheduleOrder,db: Db,user: Auth):
+    return f.schedule(db,user,p.confirmation_id,p.due_at)
+
+@app.get("/api/calendar/orders")
+def schedules(db: Db,user: Auth):
+    return {"schedules":[f.scheduled_view(s) for s in db.scalars(select(ScheduledOrder).where(ScheduledOrder.user_id==user.id))]}
+
+@app.post("/api/calendar/orders/{sid}/cancel")
+def cancel_scheduled(sid: str,db: Db,user: Auth):
+    s=f.owned_schedule(db,user,sid)
+    if s.status!="SCHEDULED": c.fail("INVALID_STATUS","Schedule already processed")
+    s.status="CANCELLED";db.commit()
+    return f.scheduled_view(s)
+
+@app.get("/api/calendar/orders/{sid}/ics")
+def get_ics(sid: str,db: Db,user: Auth):
+    return Response(f.calendar_text(f.owned_schedule(db,user,sid)),media_type="text/calendar",headers={"Content-Disposition":"attachment; filename=twiggy-order.ics"})
+
+@app.post("/api/feast",status_code=201)
+def create_group(p: FeastCreate,db: Db,user: Auth):
+    return f.create_feast(db,user,p.title,p.budget)
+
+@app.post("/api/feast/{fid}/join")
+def join_group(fid: str,db: Db,user: Auth):
+    return f.join_feast(db,user,fid)
+
+@app.get("/api/feast/{fid}")
+def get_group(fid: str,db: Db,user: Auth):
+    return f.feast_view(f.find_feast(db,user,fid))
+
+@app.put("/api/feast/{fid}/selection")
+def group_select(fid: str,p: AddItem,db: Db,user: Auth):
+    return f.select_feast(db,user,fid,p.dish_id,p.quantity)
+
+@app.get("/api/feast/{fid}/optimize")
+def group_optimize(fid: str,db: Db,user: Auth):
+    return f.optimize_feast(db,user,fid)
+
+@app.get("/api/guardian")
+def guardian(db: Db,user: Auth):
+    return f.monitor(db,user)
+
+@app.post("/api/guardian/{oid}/report")
+def report(oid: str,p: GuardianReport,db: Db,user: Auth):
+    return f.guardian_report(db,user,oid,p.reason)
+
+@app.post("/api/guardian/recovery/{rid}/prepare")
+def recover(rid: str,p: GuardianAccept,db: Db,user: Auth):
+    return f.prepare_recovery(db,user,rid,p.dish_id)
+
+# Agent and frontend routes are registered before the MCP catch-all mount.
+from fastapi.responses import StreamingResponse,FileResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
+import json
+from .agent import run_turn,identity,AgentError
+from .schemas import ChatInput
+
+@app.post("/api/genie/chat")
+async def genie_chat(p: ChatInput, credentials=Depends(bearer)):
+    if not credentials: raise HTTPException(401,"Bearer token required")
+    try: identity(credentials.credentials)
+    except AgentError: raise HTTPException(401,"Invalid or expired token")
+    queue=asyncio.Queue()
+    async def worker():
+        try:
+            result=await run_turn(credentials.credentials,p.message,queue.put)
+            for chunk in result["reply"].split(" "):
+                await queue.put({"type":"delta","text":chunk+" "})
+            await queue.put({"type":"done",**result})
+        except Exception:
+            logging.exception("Genie chat failed")
+            await queue.put({"type":"error","message":"Could not connect to the Genie service. Check your order history before retrying."})
+        finally: await queue.put(None)
+    async def events():
+        task=asyncio.create_task(worker())
+        try:
+            while True:
+                event=await queue.get()
+                if event is None:break
+                yield "data: "+json.dumps(event,ensure_ascii=False)+"\n\n"
+        finally:
+            if not task.done():task.cancel()
+    return StreamingResponse(events(),media_type="text/event-stream",headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
+
+@app.get("/api/orders/{order_id}/events")
+async def order_events(order_id:str,credentials=Depends(bearer)):
+    if not credentials:raise HTTPException(401,"Bearer token required")
+    try: uid=identity(credentials.credentials)
+    except AgentError:raise HTTPException(401,"Invalid token")
+    with SessionLocal() as db:
+        order=db.scalar(select(Order).where(Order.id==order_id,Order.user_id==uid))
+        if not order:raise HTTPException(404,"Order not found")
+    async def events():
+        previous=None
+        for _ in range(240):
+            with SessionLocal() as db:
+                o=db.scalar(select(Order).where(Order.id==order_id,Order.user_id==uid))
+                if not o:break
+                status=c.order_view(o)
+            if status["status"]!=previous:
+                previous=status["status"];yield "data: "+json.dumps(status)+"\n\n"
+            if previous in {"DELIVERED","CANCELLED"}:break
+            await asyncio.sleep(2)
+    return StreamingResponse(events(),media_type="text/event-stream",headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
+
+WEB=Path(__file__).resolve().parent.parent/"web"
+@app.get("/",include_in_schema=False)
+def web_home():
+    return FileResponse(WEB/"index.html")
+app.mount("/assets",StaticFiles(directory=WEB,check_dir=False),name="assets")
+@app.post("/api/feast/{fid}/prepare-cart")
+def feast_cart(fid:str,db:Db,user:Auth):
+    return f.prepare_feast_cart(db,user,fid)
+
+@app.post("/api/genie/reset")
+async def reset_chat(credentials=Depends(bearer)):
+    from .agent import USER_LOCKS,save
+    if not credentials:raise HTTPException(401,"Bearer token required")
+    try:uid=identity(credentials.credentials)
+    except AgentError:raise HTTPException(401,"Invalid token")
+    async with USER_LOCKS.setdefault(uid,asyncio.Lock()):
+        save(uid,{})
+    return {"ok":True}
+
+app.mount("/",mcp_app)

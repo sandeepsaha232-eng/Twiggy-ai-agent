@@ -42,3 +42,28 @@ class PlaceOrder(Input):
 
 class HighValueApproval(PlaceOrder):
     approved: Literal[True]
+
+class CartRules(Input):
+    diet: Diet | None = None
+    allergens: list[str] = Field(default_factory=list, max_length=50)
+    max_total: float | None = Field(default=None, gt=0, le=100000)
+    max_eta: int | None = Field(default=None, ge=1, le=300)
+
+class Coupon(Input):
+    code: str | None = Field(default=None,max_length=30)
+
+class ScheduleOrder(PlaceOrder):
+    due_at: int
+
+class FeastCreate(Input):
+    title: str = Field(min_length=1,max_length=100)
+    budget: float = Field(gt=0,le=100000)
+
+class GuardianReport(Input):
+    reason: Literal["delayed","unavailable","wrong_item","cancelled"]
+
+class GuardianAccept(Input):
+    dish_id: str = Field(min_length=1,max_length=100)
+
+class ChatInput(Input):
+    message: str = Field(min_length=1,max_length=3000)

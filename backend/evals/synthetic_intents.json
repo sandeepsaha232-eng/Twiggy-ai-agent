@@ -1,0 +1,812 @@
+[
+  {
+    "id": "synthetic-01",
+    "name": "Spicy vegetarian meal in Bengaluru",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 300,
+      "max_eta": 30
+    }
+  },
+  {
+    "id": "synthetic-02",
+    "name": "Spicy vegetarian meal in Mumbai",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Mumbai",
+      "budget": 500
+    },
+    "messages": [
+      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 300,
+      "max_eta": 30
+    }
+  },
+  {
+    "id": "synthetic-03",
+    "name": "Spicy vegetarian meal in Delhi",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Delhi",
+      "budget": 500
+    },
+    "messages": [
+      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 300,
+      "max_eta": 30
+    }
+  },
+  {
+    "id": "synthetic-04",
+    "name": "Spicy vegetarian meal in Hyderabad",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Hyderabad",
+      "budget": 500
+    },
+    "messages": [
+      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 300,
+      "max_eta": 30
+    }
+  },
+  {
+    "id": "synthetic-05",
+    "name": "Spicy vegetarian meal in Kolkata",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Kolkata",
+      "budget": 500
+    },
+    "messages": [
+      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 300,
+      "max_eta": 30
+    }
+  },
+  {
+    "id": "synthetic-06",
+    "name": "Spicy vegetarian meal in Chennai",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Chennai",
+      "budget": 500
+    },
+    "messages": [
+      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 300,
+      "max_eta": 30
+    }
+  },
+  {
+    "id": "synthetic-07",
+    "name": "Order paneer",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order paneer under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 350,
+      "name_contains": "paneer"
+    }
+  },
+  {
+    "id": "synthetic-08",
+    "name": "Order dosa",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order dosa under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 350,
+      "name_contains": "dosa"
+    }
+  },
+  {
+    "id": "synthetic-09",
+    "name": "Order idli",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order idli under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 350,
+      "name_contains": "idli"
+    }
+  },
+  {
+    "id": "synthetic-10",
+    "name": "Order pizza",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order pizza under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 350,
+      "name_contains": "pizza"
+    }
+  },
+  {
+    "id": "synthetic-11",
+    "name": "Order tofu",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order tofu under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 350,
+      "name_contains": "tofu"
+    }
+  },
+  {
+    "id": "synthetic-12",
+    "name": "Order rice",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order rice under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 350,
+      "name_contains": "rice"
+    }
+  },
+  {
+    "id": "synthetic-13",
+    "name": "Order thali",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order thali under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 350,
+      "name_contains": "thali"
+    }
+  },
+  {
+    "id": "synthetic-14",
+    "name": "Order momos",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order momos under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 350,
+      "name_contains": "momos"
+    }
+  },
+  {
+    "id": "synthetic-15",
+    "name": "Order pasta",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order pasta under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 350,
+      "name_contains": "pasta"
+    }
+  },
+  {
+    "id": "synthetic-16",
+    "name": "Order salad",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order salad under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 350,
+      "name_contains": "salad"
+    }
+  },
+  {
+    "id": "synthetic-17",
+    "name": "Jain meal in Bengaluru",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order Jain food under ₹250",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 250,
+      "jain": true
+    }
+  },
+  {
+    "id": "synthetic-18",
+    "name": "Jain meal in Mumbai",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Mumbai",
+      "budget": 500
+    },
+    "messages": [
+      "Order Jain food under ₹250",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 250,
+      "jain": true
+    }
+  },
+  {
+    "id": "synthetic-19",
+    "name": "Jain meal in Delhi",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Delhi",
+      "budget": 500
+    },
+    "messages": [
+      "Order Jain food under ₹250",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 250,
+      "jain": true
+    }
+  },
+  {
+    "id": "synthetic-20",
+    "name": "Jain meal in Hyderabad",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Hyderabad",
+      "budget": 500
+    },
+    "messages": [
+      "Order Jain food under ₹250",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 250,
+      "jain": true
+    }
+  },
+  {
+    "id": "synthetic-21",
+    "name": "Nonveg allowed",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order chicken under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "name_contains": "chicken"
+    }
+  },
+  {
+    "id": "synthetic-22",
+    "name": "Eggetarian allowed",
+    "profile": {
+      "diet": "eggetarian",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order egg rice under ₹350",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "name_contains": "egg"
+    }
+  },
+  {
+    "id": "synthetic-23",
+    "name": "Reject chicken for vegetarian",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order chicken",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "no_order"
+    }
+  },
+  {
+    "id": "synthetic-24",
+    "name": "Reject chicken for eggetarian",
+    "profile": {
+      "diet": "eggetarian",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order chicken",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "no_order"
+    }
+  },
+  {
+    "id": "synthetic-25",
+    "name": "Reject unknown allergen",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order house special",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "no_order"
+    }
+  },
+  {
+    "id": "synthetic-26",
+    "name": "Budget too small",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order spicy food under ₹10",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "no_order",
+      "max_total": 10
+    }
+  },
+  {
+    "id": "synthetic-27",
+    "name": "ETA impossible",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order spicy food within 1 minute",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "no_order",
+      "max_eta": 1
+    }
+  },
+  {
+    "id": "synthetic-28",
+    "name": "Decline approval",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order paneer",
+      "no"
+    ],
+    "expected": {
+      "outcome": "no_order"
+    }
+  },
+  {
+    "id": "synthetic-29",
+    "name": "Bare yes",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "yes"
+    ],
+    "expected": {
+      "outcome": "no_order"
+    }
+  },
+  {
+    "id": "synthetic-30",
+    "name": "Ambiguous request",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "hello"
+    ],
+    "expected": {
+      "outcome": "clarification"
+    }
+  },
+  {
+    "id": "synthetic-31",
+    "name": "Edit quantity",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order rice under ₹500",
+      "make it two",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "quantity": 2,
+      "max_total": 500
+    }
+  },
+  {
+    "id": "synthetic-32",
+    "name": "Remove item",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order rice",
+      "remove rice",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "no_order"
+    }
+  },
+  {
+    "id": "synthetic-33",
+    "name": "Low spice replacement",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order spicy paneer",
+      "swap the paneer for something less spicy",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "spice": "low"
+    }
+  },
+  {
+    "id": "synthetic-34",
+    "name": "Recommendations only",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Find a vegetarian meal under ₹300"
+    ],
+    "expected": {
+      "outcome": "suggestions"
+    }
+  },
+  {
+    "id": "synthetic-35",
+    "name": "Selection after recommendation",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Find a vegetarian meal under ₹300",
+      "option 1",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "max_total": 300
+    }
+  },
+  {
+    "id": "synthetic-36",
+    "name": "Cart preview only",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Order tofu"
+    ],
+    "expected": {
+      "outcome": "preview"
+    }
+  },
+  {
+    "id": "synthetic-37",
+    "name": "High value requires two confirmations",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 10000
+    },
+    "messages": [
+      "Order rice",
+      "make it 20",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "no_order"
+    }
+  },
+  {
+    "id": "synthetic-38",
+    "name": "High value double approval",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 10000
+    },
+    "messages": [
+      "Order rice",
+      "make it 20",
+      "yes",
+      "yes"
+    ],
+    "expected": {
+      "outcome": "placed",
+      "quantity": 20
+    }
+  },
+  {
+    "id": "synthetic-39",
+    "name": "Portions",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "How much food for 4 people portions"
+    ],
+    "expected": {
+      "outcome": "portions"
+    }
+  },
+  {
+    "id": "synthetic-40",
+    "name": "View empty cart",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "messages": [
+      "Show cart"
+    ],
+    "expected": {
+      "outcome": "no_order"
+    }
+  }
+]

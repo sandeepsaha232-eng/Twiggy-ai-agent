@@ -1,91 +1,138 @@
-# Twiggy Genie — Commerce backend
+# Twiggy Genie
 
-AccioJob India AI Open hackathon submission in progress. This milestone implements the commerce service only. The authenticated Streamable HTTP MCP server, Genie agent/UI and official-intent evals will follow.
+AI-powered food ordering over an authenticated, remote Streamable HTTP MCP server. Built as an AccioJob India AI Open hackathon project. The same commerce rules serve the REST API, external MCP clients and Genie web assistant.
 
-## Run locally
+**Dataset disclosure:** Organizer files were unavailable. This repository generates a clearly synthetic 120-restaurant, 3,000-dish catalogue across Bengaluru, Mumbai, Delhi, Hyderabad, Kolkata and Chennai. It also includes 40 independently authored synthetic intents. These are NOT the official dataset or evaluation suite.
 
-Requires Python 3.12. From repository root:
+## Quick start — no API key required
 
-```sh
-cd backend
+Python 3.12 recommended.
+
+```bash
+git clone https://github.com/sandeepsaha232-eng/Twiggy-ai-agent.git
+cd Twiggy-ai-agent/backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-python -m app.seed --demo
-uvicorn app.main:app --reload
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-API docs: http://localhost:8000/docs · Health: http://localhost:8000/health
+A fresh database automatically receives the synthetic catalogue. Open **http://localhost:8000/** and choose Try demo account. Swagger: **http://localhost:8000/docs**. MCP: **http://localhost:8000/mcp**.
 
-SQLite is the zero-setup development default. PostgreSQL is supported using SQLAlchemy and psycopg:
+If you previously seeded the 3-restaurant demo, use a clean DB (e.g. `export DATABASE_URL=sqlite:///./genie.db`) to get all 120 restaurants. To explicitly seed: `python -m app.catalogue`.
 
-```sh
-export DATABASE_URL='postgresql+psycopg://USER:PASSWORD@HOST:5432/DB'
-python -m app.seed --demo
-uvicorn app.main:app
+### Enable LLM agent
+
+Genie has a deterministic intent handler for the zero-key demo and optional OpenAI-compatible tool-calling orchestration. Set your own API key (never commit it):
+
+```bash
+export LLM_API_KEY='your-key'
+export LLM_BASE_URL='https://api.openai.com/v1'
+export LLM_MODEL='your-tool-calling-model'
+# Optional price per million tokens for real cost reporting:
+# export LLM_INPUT_USD_PER_M=...
+# export LLM_OUTPUT_USD_PER_M=...
+uvicorn app.main:app --port 8000
 ```
 
-Alternatively set a URL-safe local PostgreSQL password (do not commit it) and run `docker compose up --build -d`, then `docker compose exec api python -m app.seed --demo`.
+Use another OpenAI-compatible provider by supplying its base URL and model. No paid provider was invoked in the included test run. Replies are sent as SSE text chunks with real-time tool traces; the optional model adapter currently buffers provider responses rather than streaming raw model tokens.
 
-## Dataset
+## Test token and MCP
 
-The official 120-restaurant/3,000-dish files were not supplied to this workspace. Included demo files contain three fictional restaurants and eight dishes, including deliberately unsafe/closed examples. They are not official data or evaluation results.
-
-```sh
-python -m app.seed --restaurants path/to/restaurants.json --dishes path/to/dishes.csv
-```
-
-The importer accepts normalized JSON arrays or CSV and a small set of common aliases. Official source column mappings must be verified once the files arrive. Use a clean database when switching from demo to official data. Fields are defined in `app/seed.py`. IDs are strings; prices are in rupees in input and integer paise internally. Empty/missing allergen data is unknown; explicit JSON `[]` means no listed allergens. Do not convert unknown values to empty lists.
-
-## Evaluation token
-
-```sh
+```bash
 curl -X POST http://localhost:8000/api/eval/token \
   -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanuts"],"city":"Bengaluru","budget":500}'
 ```
 
-Each call creates a fresh isolated user and returns `{"token":"..."}`. For all authenticated REST calls send `Authorization: Bearer TOKEN`. The same token store will serve future MCP authentication. This endpoint is intentionally enabled for the hackathon's simulated service; set `ENABLE_EVAL_TOKEN=false` for non-evaluation environments. It is not an unrestricted real-world signup bypass for existing users.
+Returns `{"token":"..."}` for a fresh isolated user. Use `Authorization: Bearer TOKEN` on REST and MCP. In MCP Inspector select Streamable HTTP, URL `http://localhost:8000/mcp`, and set the bearer token. For external clients use the same remote endpoint after deployment with the token in the authorization header. The server uses the official Python MCP SDK and bearer verifier; it does not implement an interactive OAuth authorization server.
 
-## REST API
+Required typed tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`. Additional tools cover quantity changes, atomic swaps, order constraints, high-value approval, memory, coupons, portions, groups, scheduling, and recovery.
 
-| Method | Route | Purpose |
+## Interface and features
+
+- Original responsive Genie UI with warm porcelain/coral styling; conversational ordering, sign up/login, profile-scoped menus, live cart, visible MCP tool traces, and explicit order review.
+- **Guardian:** monitor delayed/cancelled orders, report problems, prepare a compatible replacement; no automatic charges.
+- **Feast:** invitation link, member dietary preferences, individual selections, compatible shared meal optimization, owner prepares group cart, then standard confirmation.
+- **Smart Portions:** estimated servings by group size and appetite.
+- **Calendar:** schedule an approved cart; durable due-order records are revalidated when dispatched. Export an ICS event to a calendar app.
+- **Value Engine:** synthetic coupons GENIE10 and FEAST50, price comparisons, actual applied discounts. Delivery fees are zero in the simulated data; no live competitor fees.
+- Voice via browser speech recognition/synthesis when supported; profile/order-history preference memory; SSE order tracking. Basic Hindi/Hinglish yes/no support; general multilingual quality depends on the optional model.
+
+## REST integration
+
+The canonical interactive contract is `/docs` or `/openapi.json`. All routes except health, signup/login and evaluation-token creation require bearer authentication unless otherwise indicated.
+
+| Method | Path | Purpose |
 |---|---|---|
 | GET | /health | Health |
-| POST | /api/auth/signup | Signup + token |
-| POST | /api/auth/login | Login |
-| POST | /api/auth/logout | Revoke current token |
+| POST | /api/auth/signup, /api/auth/login, /api/auth/logout | Auth |
 | POST | /api/eval/token | Fresh evaluation user |
-| GET | /api/profile | Own profile |
-| PUT | /api/profile | Replace own profile |
-| GET | /api/restaurants | Filtered restaurants and matching dishes |
-| GET | /api/restaurants/{id} | Restaurant details |
-| GET | /api/restaurants/{id}/menu | Profile-compatible menu |
-| GET | /api/cart | Own cart and totals |
-| POST | /api/cart/items | Add quantity (`dish_id`, `quantity`) |
-| PUT | /api/cart/items/{dish_id} | Set quantity |
-| DELETE | /api/cart/items/{dish_id} | Remove dish |
-| DELETE | /api/cart | Clear cart |
-| POST | /api/orders/preview | Validate cart, issue confirmation |
-| POST | /api/orders/approve-high-value | Separate approval above ₹2,000 |
-| POST | /api/orders | Place with `confirmation_id` |
-| GET | /api/orders | Order history |
-| GET | /api/orders/{id} | Track own order |
-| POST | /api/orders/{id}/cancel | Cancel eligible own order |
+| GET, PUT | /api/profile | Own profile |
+| GET | /api/restaurants | Search by cuisine, diet, price, rating, ETA, spice, query, allergens |
+| GET | /api/restaurants/{id}/menu | Filtered menu |
+| GET, DELETE | /api/cart | Get or clear own cart |
+| POST | /api/cart/items | Add quantity |
+| PUT, DELETE | /api/cart/items/{dish_id} | Set/remove quantity |
+| PUT | /api/cart/constraints | Request-specific stricter rules |
+| PUT | /api/cart/coupon | Apply/remove demo coupon |
+| POST | /api/orders/preview | Confirmable preview |
+| POST | /api/orders/approve-high-value | Separate >₹2,000 approval |
+| POST | /api/orders | Place with valid confirmation_id |
+| GET | /api/orders, /api/orders/{id} | History/tracking |
+| GET | /api/orders/{id}/events | SSE lifecycle |
+| POST | /api/orders/{id}/cancel | Cancel before out for delivery |
+| POST | /api/genie/chat | SSE tool traces and answer |
+| POST | /api/genie/reset | Reset assistant conversation |
+| GET | /api/portions | Serving estimate |
+| GET | /api/value | Compare prices/offers |
+| POST | /api/calendar/orders | Schedule confirmed cart |
+| GET | /api/calendar/orders, /api/calendar/orders/{id}/ics | Scheduled orders/calendar export |
+| POST | /api/calendar/orders/{id}/cancel | Cancel schedule |
+| POST | /api/feast, /api/feast/{id}/join | Create/join group |
+| GET | /api/feast/{id}, /api/feast/{id}/optimize | Group and shared options |
+| PUT | /api/feast/{id}/selection | Choose member meal |
+| POST | /api/feast/{id}/prepare-cart | Group owner prepares cart |
+| GET | /api/guardian | Monitor orders |
+| POST | /api/guardian/{order_id}/report | Recovery suggestions |
+| POST | /api/guardian/recovery/{id}/prepare | Prepare replacement cart |
 
-Search query parameters: `cuisine`, `diet`, `max_price`, `min_rating`, `max_eta`, `spice`, `query`, repeated `allergens`, `include_closed`, `limit`, `offset`.
+## Data replacement
 
-Example: `GET /api/restaurants?max_price=300&max_eta=30&spice=high`.
+To load official files when available, start with a clean database and disable synthetic auto-seeding:
 
-Checkout: add item(s), POST preview, present result to user, wait for explicit approval, then POST /api/orders with the returned confirmation ID. If preview reports `requires_extra_approval=true`, the agent must request separate approval and call /api/orders/approve-high-value with `{"confirmation_id":"...","approved":true}`; this rotates the ID. A REST client that can call these endpoints is responsible for obtaining genuine user input; the future Genie UI must enforce the human approval step independently of the LLM.
-
-## Test
-
-```sh
-cd backend
-python -m pytest -q
+```bash
+export AUTO_SEED_SYNTHETIC=false
+python -m app.seed --restaurants /path/restaurants.json --dishes /path/dishes.csv
 ```
 
-Initial local result: **17 passed**, using isolated SQLite databases and synthetic data. Tests cover auth, isolation, filtering, allergen and diet traps, closed restaurant, city, budget rollback, confirmation ownership/expiry/replay/cart edits, high-value approval, order lifecycle, cancellation, and profile changes. This is backend verification, not the required 25+ intent agent evaluation. PostgreSQL container/runtime and official dataset have not yet been tested.
+The importer accepts normalized JSON arrays/CSV and common aliases. Verify actual column mappings; unknown allergens must not be converted to empty arrays.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for design assumptions and remaining work.
+## Verification
+
+```bash
+cd backend
+python -m pytest -q
+# With server running:
+python -m evals.smoke_mcp
+python -m evals.run
+```
+
+**Measured local results:** 23 backend tests passed; MCP SDK smoke discovered 26 tools and verified all required output schemas, bearer auth, cart constraints and confirmation lifecycle. The first synthetic intent run passed 39/40; the corrected run passed 40/40 with 0 recorded constraint violations, 6.2 average tool calls, 390.7 ms average task latency and $0 LLM cost (deterministic fallback). Browser assets and JS syntax were checked; interactive browser verification remains pending because the local Chromium executable was absent.
+
+See [evaluation results](backend/evals/results.json) and [initial failure](backend/evals/initial_results.json). The test runner makes actual HTTP requests to Genie, which connects to the MCP server through the SDK; it checks real orders/cart rather than judging prose. Cost is zero in deterministic mode; real model cost is calculated from provider usage and configured rates. Organizer intent coverage and actual paid LLM behavior remain unverified.
+
+## PostgreSQL & deployment
+
+SQLite is for local/demo testing. To use PostgreSQL, set `DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DB`; SQLAlchemy creates tables on startup. Or from repository root:
+
+```bash
+export POSTGRES_PASSWORD='a-url-safe-local-password'
+docker compose up --build -d
+```
+
+For a remote container host, deploy the `backend/Dockerfile` with backend as its build context, a persistent PostgreSQL database, and HTTPS ingress. Configure `MCP_RESOURCE_URL=https://YOUR_HOST/mcp`, `MCP_ISSUER_URL=https://YOUR_HOST`, `MCP_ALLOWED_HOSTS=YOUR_HOST,localhost:*,127.0.0.1:*`, `MCP_ALLOWED_ORIGINS=https://YOUR_HOST,http://localhost:*,http://127.0.0.1:*`, and `GENIE_MCP_URL=http://127.0.0.1:PORT/mcp` matching the internal port. Use a single process for the demo agent turn lock; add distributed locks, migrations, rate limits, monitoring and production credential handling before a real service launch. Preserve evaluation-token endpoint for hackathon evaluation; disable it outside the designated demo via ENABLE_EVAL_TOKEN=false.
+
+No cloud account or live deployment endpoint was supplied. Docker configuration is included, but actual PostgreSQL/container and hosted deployment are not yet verified. No real payments or food deliveries occur.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for safety boundaries, decisions and walk-through notes.

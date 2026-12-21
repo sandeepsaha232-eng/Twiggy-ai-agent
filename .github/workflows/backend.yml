@@ -1,11 +1,11 @@
-name: Backend tests
+name: Twiggy verification
 on:
   push:
     paths: ['backend/**', '.github/workflows/backend.yml']
   pull_request:
     paths: ['backend/**', '.github/workflows/backend.yml']
 jobs:
-  pytest:
+  test:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -17,3 +17,13 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - run: node --check web/app.js
+      - name: MCP and agent integration
+        run: |
+          DATABASE_URL=sqlite:///./ci.db uvicorn app.main:app --host 127.0.0.1 --port 8000 > server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/health && break; sleep 1; done
+          python -m evals.smoke_mcp
+          python -m evals.run --output /tmp/twiggy-ci-evals.json
+          python -c 'import json; s=json.load(open("/tmp/twiggy-ci-evals.json"))["summary"]; assert s["task_success_rate"] >= 0.95 and s["constraint_violations"] == 0, s'

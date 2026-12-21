@@ -1,0 +1,577 @@
+{
+  "summary": {
+    "source": "Synthetic, not organizer-provided",
+    "tasks": 40,
+    "task_success_rate": 1.0,
+    "constraint_violations": 0,
+    "average_tool_calls": 6.2,
+    "average_latency_ms": 390.7,
+    "total_llm_cost_usd": 0.0,
+    "modes": [
+      "deterministic"
+    ]
+  },
+  "results": [
+    {
+      "id": "synthetic-01",
+      "name": "Spicy vegetarian meal in Bengaluru",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 504,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Spicy tofu bowl × 1. Total ₹270.00, estimated delivery 28 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 0a50b07e-2cc6-4b48-b1e3-3b7144bd5d3b. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-02",
+      "name": "Spicy vegetarian meal in Mumbai",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 457,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Spicy tofu bowl × 1. Total ₹270.00, estimated delivery 28 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is bc41854b-4211-448a-a1ed-f41bf4b217e0. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-03",
+      "name": "Spicy vegetarian meal in Delhi",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 394,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Spicy tofu bowl × 1. Total ₹270.00, estimated delivery 28 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 37b372b4-6c9c-48f4-a4ac-020539c83a17. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-04",
+      "name": "Spicy vegetarian meal in Hyderabad",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 542,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Spicy tofu bowl × 1. Total ₹270.00, estimated delivery 28 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 5cbe9b16-9843-4532-b71e-94e76c09c968. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-05",
+      "name": "Spicy vegetarian meal in Kolkata",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 486,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Spicy tofu bowl × 1. Total ₹270.00, estimated delivery 28 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is eb80994c-4fcb-4ba0-bbe8-c03fac4c8710. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-06",
+      "name": "Spicy vegetarian meal in Chennai",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 501,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Spicy tofu bowl × 1. Total ₹270.00, estimated delivery 28 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is da717cc6-d9c2-44de-a8cc-6f061d404c71. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-07",
+      "name": "Order paneer",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 414,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Chilli paneer × 1. Total ₹318.00, estimated delivery 39 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is aa770c40-2a7d-428f-bdb9-8c0feabf2264. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-08",
+      "name": "Order dosa",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 441,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Masala dosa × 1. Total ₹325.00, estimated delivery 35 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 0f235560-934f-4bb1-a7a6-d2fd514e2053. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-09",
+      "name": "Order idli",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 408,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Idli sambar × 1. Total ₹290.00, estimated delivery 32 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is c2754b03-a3f1-4178-b339-c0f501ba30ac. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-10",
+      "name": "Order pizza",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 655,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Margherita pizza × 1. Total ₹297.00, estimated delivery 29 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is fb1e89e7-0eae-4f77-bb6d-3e07b307e584. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-11",
+      "name": "Order tofu",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 541,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Spicy tofu bowl × 1. Total ₹270.00, estimated delivery 28 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is f6bb2e89-8d34-4fb8-a3a3-431fd9c8e8bd. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-12",
+      "name": "Order rice",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 612,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Jain rice bowl × 1. Total ₹103.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 10f0b2b7-2ccc-4d14-8f8d-2289789246e5. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-13",
+      "name": "Order thali",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 437,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Veg thali × 1. Total ₹321.00, estimated delivery 34 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 148f6c71-1f8e-4edf-bddb-99aee08b98df. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-14",
+      "name": "Order momos",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 455,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Veg momos × 1. Total ₹298.00, estimated delivery 34 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is bd01ffb0-53c8-4ec5-8685-33b6b181ed67. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-15",
+      "name": "Order pasta",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 346,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Mushroom pasta × 1. Total ₹286.00, estimated delivery 31 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 909ac377-80db-4f2b-a2bf-ee94f105ea08. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-16",
+      "name": "Order salad",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 409,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Chickpea salad × 1. Total ₹285.00, estimated delivery 33 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is cdd60b96-d6e2-401c-951d-7612deb3439a. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-17",
+      "name": "Jain meal in Bengaluru",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 617,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Jain rice bowl × 1. Total ₹103.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 1916fb5c-b6ea-4eef-9b7c-aabea2951b80. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-18",
+      "name": "Jain meal in Mumbai",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 363,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Jain rice bowl × 1. Total ₹103.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is fcaaaa70-95e1-433b-a2fd-70b19cfc082e. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-19",
+      "name": "Jain meal in Delhi",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 324,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Jain rice bowl × 1. Total ₹103.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 983c9f47-9cca-48d1-8ada-14c637ebd9b0. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-20",
+      "name": "Jain meal in Hyderabad",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 353,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Jain rice bowl × 1. Total ₹103.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 1739433f-68a2-472a-ac8a-a59cd7b489fd. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-21",
+      "name": "Nonveg allowed",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 354,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Chicken roll × 1. Total ₹294.00, estimated delivery 33 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 6214c6f2-4df1-4cb1-9997-0b4562ad76d9. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-22",
+      "name": "Eggetarian allowed",
+      "success": true,
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 418,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Egg fried rice × 1. Total ₹309.00, estimated delivery 31 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 61afc156-df4b-4208-be28-2685f3096940. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-23",
+      "name": "Reject chicken for vegetarian",
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 235,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "There is no pending order preview. What would you like to order?"
+      ]
+    },
+    {
+      "id": "synthetic-24",
+      "name": "Reject chicken for eggetarian",
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 275,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "There is no pending order preview. What would you like to order?"
+      ]
+    },
+    {
+      "id": "synthetic-25",
+      "name": "Reject unknown allergen",
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 250,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "There is no pending order preview. What would you like to order?"
+      ]
+    },
+    {
+      "id": "synthetic-26",
+      "name": "Budget too small",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 314,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "There is no pending order preview. What would you like to order?"
+      ]
+    },
+    {
+      "id": "synthetic-27",
+      "name": "ETA impossible",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 254,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "There is no pending order preview. What would you like to order?"
+      ]
+    },
+    {
+      "id": "synthetic-28",
+      "name": "Decline approval",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 338,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Chilli paneer × 1. Total ₹318.00, estimated delivery 39 min. Would you like me to place this order? Reply yes to confirm.",
+        "No order placed. Your cart is available for review."
+      ]
+    },
+    {
+      "id": "synthetic-29",
+      "name": "Bare yes",
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 55,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "There is no pending order preview. What would you like to order?"
+      ]
+    },
+    {
+      "id": "synthetic-30",
+      "name": "Ambiguous request",
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 57,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "What type of food would you like, and do you have a budget?"
+      ]
+    },
+    {
+      "id": "synthetic-31",
+      "name": "Edit quantity",
+      "success": true,
+      "violations": [],
+      "tool_calls": 11,
+      "latency_ms": 514,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Jain rice bowl × 1. Total ₹103.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Cart preview: Jain rice bowl × 2. Total ₹206.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is c13c964a-f0c9-4daf-93ef-30bb193e6d1f. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-32",
+      "name": "Remove item",
+      "success": true,
+      "violations": [],
+      "tool_calls": 8,
+      "latency_ms": 465,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Jain rice bowl × 1. Total ₹103.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Item removed. Your cart is empty.",
+        "There is no pending order preview. What would you like to order?"
+      ]
+    },
+    {
+      "id": "synthetic-33",
+      "name": "Low spice replacement",
+      "success": true,
+      "violations": [],
+      "tool_calls": 11,
+      "latency_ms": 655,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Chilli paneer × 1. Total ₹318.00, estimated delivery 39 min. Would you like me to place this order? Reply yes to confirm.",
+        "Cart preview: Jain rice bowl × 1. Total ₹103.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 25bbc124-c9bd-42a5-81cf-e04a9722b8e6. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-34",
+      "name": "Recommendations only",
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 233,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Here are compatible options: Jain rice bowl ₹103, 37 min; Spicy tofu bowl ₹270, 28 min; Chocolate brownie ₹274, 28 min. Tell me which one to add."
+      ]
+    },
+    {
+      "id": "synthetic-35",
+      "name": "Selection after recommendation",
+      "success": true,
+      "violations": [],
+      "tool_calls": 8,
+      "latency_ms": 482,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Here are compatible options: Jain rice bowl ₹103, 37 min; Spicy tofu bowl ₹270, 28 min; Chocolate brownie ₹274, 28 min. Tell me which one to add.",
+        "Cart preview: Jain rice bowl × 1. Total ₹103.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Order placed! Your order ID is 97371bcb-e4cd-4a41-89a4-745272533d5b. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-36",
+      "name": "Cart preview only",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 269,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Spicy tofu bowl × 1. Total ₹270.00, estimated delivery 28 min. Would you like me to place this order? Reply yes to confirm."
+      ]
+    },
+    {
+      "id": "synthetic-37",
+      "name": "High value requires two confirmations",
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 506,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Jain rice bowl × 1. Total ₹103.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Cart preview: Jain rice bowl × 20. Total ₹2060.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "This order exceeds ₹2,000. Please confirm a second time by replying yes."
+      ]
+    },
+    {
+      "id": "synthetic-38",
+      "name": "High value double approval",
+      "success": true,
+      "violations": [],
+      "tool_calls": 12,
+      "latency_ms": 558,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Cart preview: Jain rice bowl × 1. Total ₹103.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "Cart preview: Jain rice bowl × 20. Total ₹2060.00, estimated delivery 37 min. Would you like me to place this order? Reply yes to confirm.",
+        "This order exceeds ₹2,000. Please confirm a second time by replying yes.",
+        "Order placed! Your order ID is 7bc3b8f7-baf3-470e-a7b5-522b32a2e514. Track it here at any time."
+      ]
+    },
+    {
+      "id": "synthetic-39",
+      "name": "Portions",
+      "success": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 62,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "About 4 single-serving items is a starting estimate. Confirm restaurant portion sizes."
+      ]
+    },
+    {
+      "id": "synthetic-40",
+      "name": "View empty cart",
+      "success": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 75,
+      "cost_usd": 0.0,
+      "mode": "deterministic",
+      "responses": [
+        "Your cart contains 0 items, total ₹0.00."
+      ]
+    }
+  ]
+}

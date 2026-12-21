@@ -86,3 +86,46 @@ class Order(Base):
     address: Mapped[str] = mapped_column(String(500))
     created_at: Mapped[int] = mapped_column(Integer, default=now)
     cancelled_at: Mapped[int | None] = mapped_column(Integer)
+
+class CartPolicy(Base):
+    __tablename__ = "cart_policies"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    rules: Mapped[dict] = mapped_column(JSON, default=dict)
+    coupon: Mapped[str | None] = mapped_column(String(30))
+
+class ChatState(Base):
+    __tablename__ = "chat_states"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    state: Mapped[dict] = mapped_column(JSON, default=dict)
+
+class ScheduledOrder(Base):
+    __tablename__ = "scheduled_orders"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    confirmation_id: Mapped[str] = mapped_column(ForeignKey("confirmations.id"), unique=True)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    due_at: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(30), default="SCHEDULED")
+    order_id: Mapped[str | None] = mapped_column(ForeignKey("orders.id"))
+    reason: Mapped[str | None] = mapped_column(Text)
+
+class Feast(Base):
+    __tablename__ = "feasts"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    title: Mapped[str] = mapped_column(String(100))
+    city: Mapped[str] = mapped_column(String(100))
+    budget_paise: Mapped[int] = mapped_column(Integer)
+    members: Mapped[dict] = mapped_column(JSON, default=dict)
+    selections: Mapped[dict] = mapped_column(JSON, default=dict)
+
+class Recovery(Base):
+    __tablename__ = "recoveries"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"))
+    reason: Mapped[str] = mapped_column(String(100))
+    status: Mapped[str] = mapped_column(String(30), default="PROPOSED")
+    replacement_order_id: Mapped[str | None] = mapped_column(ForeignKey("orders.id"))
+    replacement_dish_id: Mapped[str | None] = mapped_column(String(100))
+    prepared_cart_version: Mapped[int | None] = mapped_column(Integer)

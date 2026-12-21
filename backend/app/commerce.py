@@ -9,7 +9,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from .models import CartItem, Confirmation, Dish, Order, Restaurant, User, now
+from .models import CartItem, CartPolicy, Confirmation, Dish, Order, Recovery, Restaurant, User, now
 
 def fail(code: str, message: str, status: int = 409):
     raise HTTPException(status, detail={"code": code, "message": message})
@@ -135,6 +135,22 @@ def search_restaurants(db, user, *, min_rating=None, include_closed=False, limit
     output.sort(key=lambda r: (-r["rating"], r["min_delivery_eta_minutes"], r["id"]))
     return {"restaurants": output[offset:offset+limit], "total": len(output)}
 
+def policy(db,user):
+    return db.get(CartPolicy,user.id)
+
+def check_rules(db,user,r,d):
+    p=policy(db,user)
+    rules=p.rules if p else {}
+    if rules and not dish_matches(user,r,d,diet=rules.get("diet"),allergens=rules.get("allergens"),max_eta=rules.get("max_eta")):
+        fail("REQUEST_CONSTRAINT", "Dish conflicts with current order requirements")
+
+def discount_for(subtotal, coupon):
+    if coupon == "GENIE10" and subtotal >= 30000:
+        return min(subtotal//10,10000)
+    if coupon == "FEAST50" and subtotal >= 60000:
+        return 5000
+    return 0
+
 def cart_snapshot(db, user, validate=False):
     rows = db.execute(select(CartItem, Dish, Restaurant).join(Dish, CartItem.dish_id == Dish.id)
                       .join(Restaurant, Dish.restaurant_id == Restaurant.id).where(CartItem.user_id == user.id)
@@ -144,12 +160,20 @@ def cart_snapshot(db, user, validate=False):
     for item, d, r in rows:
         if validate:
             check_dish(user, r, d)
+            check_rules(db,user,r,d)
         total += d.price_paise * item.quantity
         items.append({**dish_view(user, r, d), "restaurant_name": r.name, "quantity": item.quantity,
                       "line_total": rupees(d.price_paise * item.quantity)})
-    if validate and total > user.budget_paise:
-        fail("BUDGET_EXCEEDED", "Cart exceeds your profile budget")
-    return {"items": items, "total": rupees(total), "budget": rupees(user.budget_paise), "version": user.cart_version,
+    p=policy(db,user)
+    rules=p.rules if p else {}
+    coupon=p.coupon if p else None
+    subtotal=total
+    discount=discount_for(subtotal,coupon)
+    total-=discount
+    budget=min(user.budget_paise,paise(rules["max_total"])) if rules.get("max_total") else user.budget_paise
+    if validate and total > budget:
+        fail("BUDGET_EXCEEDED", "Cart exceeds your current budget")
+    return {"items": items, "subtotal":rupees(subtotal),"discount":rupees(discount),"coupon":coupon,"rules":rules,"total": rupees(total), "budget": rupees(budget), "version": user.cart_version,
             "delivery_eta_minutes": max((i["delivery_eta_minutes"] for i in items), default=0), "requires_extra_approval": total > 200000}
 
 def check_dish(user, r, d):
@@ -175,6 +199,7 @@ def change_cart(db, user, dish_id, quantity, *, increment=False):
             fail("NOT_FOUND", "Dish not found", 404)
         r = db.get(Restaurant, d.restaurant_id)
         check_dish(user, r, d)
+        check_rules(db,user,r,d)
         count = quantity + (existing.quantity if increment and existing else 0)
         if count > 99:
             fail("QUANTITY_LIMIT", "Maximum quantity is 99")
@@ -190,7 +215,7 @@ def change_cart(db, user, dish_id, quantity, *, increment=False):
 
 def fingerprint(snapshot, user):
     payload = {"items": snapshot["items"], "total": snapshot["total"], "address": user.address, "city": user.city,
-               "diet": user.diet, "allergens": user.allergens, "budget": user.budget_paise}
+               "diet": user.diet, "allergens": user.allergens, "budget": user.budget_paise, "rules":snapshot.get("rules"),"coupon":snapshot.get("coupon")}
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 def preview(db, user):
@@ -234,7 +259,15 @@ def place_order(db, user, confirmation_id):
     for item in db.scalars(select(CartItem).where(CartItem.user_id == user.id)):
         db.delete(item)
     user.cart_version += 1
+    p=policy(db,user)
+    if p:
+        p.rules={}
+        p.coupon=None
     db.add(order)
+    db.flush()
+    for rec in db.scalars(select(Recovery).where(Recovery.user_id==user.id,Recovery.status=="CART_PREPARED",Recovery.prepared_cart_version==c.cart_version)):
+        if any(i["id"]==rec.replacement_dish_id for i in snapshot["items"]):
+            rec.status="REPLACED";rec.replacement_order_id=order.id
     db.commit()
     return order_view(order)
 
@@ -254,3 +287,19 @@ def owned_order(db, user, oid):
     if not order:
         fail("NOT_FOUND", "Order not found", 404)
     return order
+
+def replace_cart_item(db,user,old_dish_id,new_dish_id):
+    if old_dish_id==new_dish_id: return cart_snapshot(db,user)
+    old=db.get(CartItem,(user.id,old_dish_id))
+    if not old: fail("NOT_FOUND","Cart item does not exist",404)
+    new=db.get(Dish,new_dish_id)
+    if not new: fail("NOT_FOUND","Dish not found",404)
+    r=db.get(Restaurant,new.restaurant_id)
+    check_dish(user,r,new);check_rules(db,user,r,new)
+    existing=db.get(CartItem,(user.id,new_dish_id))
+    if existing:
+        if existing.quantity+old.quantity>99: fail("QUANTITY_LIMIT","Maximum quantity is 99")
+        existing.quantity+=old.quantity
+    else: db.add(CartItem(user_id=user.id,dish_id=new_dish_id,quantity=old.quantity))
+    db.delete(old);user.cart_version+=1;db.flush()
+    snap=cart_snapshot(db,user,validate=True);db.commit();return snap

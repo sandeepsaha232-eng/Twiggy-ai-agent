@@ -1,4 +1,5 @@
 from pathlib import Path
+from contextlib import asynccontextmanager
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
@@ -22,8 +23,16 @@ def context(tmp_path):
             finally:
                 db.rollback()
     app.dependency_overrides[get_db]=override
-    with TestClient(app) as client:
-        yield client,factory
+    original=app.router.lifespan_context
+    @asynccontextmanager
+    async def isolated_lifespan(app):
+        yield
+    app.router.lifespan_context=isolated_lifespan
+    try:
+        with TestClient(app) as client:
+            yield client,factory
+    finally:
+        app.router.lifespan_context=original
     app.dependency_overrides.clear()
     engine.dispose()
 
