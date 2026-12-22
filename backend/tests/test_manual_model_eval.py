@@ -152,8 +152,10 @@ def test_explicit_cart_edit_still_works_with_model_configured(chat, monkeypatch)
     headers = auth(client, budget=1000)
     sent = install_model_stub(monkeypatch)
     response = turn(headers, "Add two paneer bowls.")
-    assert response["pending"]
-    assert response["data"]["items"][0]["quantity"] == 2
+    assert response["pending"] is False
+    assert response["cart"]["items"][0]["quantity"] == 2
+    assert client.get("/api/cart", headers=headers).json()["items"][0]["quantity"] == 2
+    assert turn(headers, "Preview my cart.")["pending"] is True
     assert sent == []
 
 

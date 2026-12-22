@@ -85,6 +85,7 @@
 .recommendation-select input { width: auto; accent-color: var(--forest); }
 .restriction { color: #a52d2d; background: #fff1ed; border: 1px solid #e7b5aa; border-radius: 10px; padding: 9px 12px; }
 .chat-recommendation .restriction { margin: 4px 0; font-size: 12px; }
+.quantity .remove-cart-item { width: auto; padding: 0 8px; color: var(--muted); }
 #food-dialog { width: min(540px, calc(100% - 24px)); padding: clamp(15px, 4vw, 24px); }
 #food-dialog .dialog-head { gap: 12px; margin-bottom: 12px; }
 #food-dialog .food-photo { max-height: 240px; border-radius: 12px; }

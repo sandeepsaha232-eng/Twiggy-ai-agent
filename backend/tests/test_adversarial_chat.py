@@ -250,7 +250,9 @@ def test_adv_065_forget_conversation_keeps_persisted_cart(chat):
     headers = auth(client)
     add_dish(factory, dish_id="burger", name="Burger", price=15000)
     inserted = turn(headers, "Add burger.")
-    assert inserted["pending"]
+    assert inserted["pending"] is False
+    assert inserted["cart"]["items"][0]["quantity"] == 1
+    assert turn(headers, "Preview my cart.")["pending"] is True
     assert turn(headers, "Forget conversation.")["pending"] is False
     retrieved = turn(headers, "What's in my cart?")
     assert retrieved["data"] == inserted["cart"]
