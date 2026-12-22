@@ -76,6 +76,15 @@
 .food-meta { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .food-card-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 7px; color: var(--forest); }
 .food-card-footer span { font-size: 12px; font-weight: 650; }
+.chat-recommendation { cursor: default; }
+.chat-recommendation:hover { transform: none; }
+.chat-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 15px; }
+.chat-recommendation .chat-actions { margin: 4px 0 0; }
+.chat-actions button { padding: 8px 12px; font-size: 12px; }
+.recommendation-select { flex-direction: row; align-items: center; gap: 7px; }
+.recommendation-select input { width: auto; accent-color: var(--forest); }
+.restriction { color: #a52d2d; background: #fff1ed; border: 1px solid #e7b5aa; border-radius: 10px; padding: 9px 12px; }
+.chat-recommendation .restriction { margin: 4px 0; font-size: 12px; }
 #food-dialog { width: min(540px, calc(100% - 24px)); padding: clamp(15px, 4vw, 24px); }
 #food-dialog .dialog-head { gap: 12px; margin-bottom: 12px; }
 #food-dialog .food-photo { max-height: 240px; border-radius: 12px; }

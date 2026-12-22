@@ -3,6 +3,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 let token=sessionStorage.getItem("twiggyToken"),profile=null,cart=null,busy=false,confirmation=null,scheduledAt=null,highStep=false,activeFeast=null,speak=false;
+let recentRecommendations=[], recommendationGrid=null;
+const selectedRecommendations=new Set();
 function toast(msg){const el=$("#toast");el.textContent=msg;el.style.display="block";clearTimeout(el.timer);el.timer=setTimeout(()=>el.style.display="none",4000)}
 async function api(path,method="GET",data){const opts={method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})}};if(data!==undefined)opts.body=JSON.stringify(data);const r=await fetch(path,opts);if(!r.ok){let v;try{v=await r.json()}catch{v={detail:r.statusText}};throw Object.assign(Error(typeof v.detail==="string"?v.detail:v.detail?.message||JSON.stringify(v.detail)), {code:v.detail?.code})}return r.json()}
 function renderCart(v){cart=v;$("#edit-budget").textContent="Budget "+money(v.budget);$("#cart-count").textContent=v.items.reduce((n,x)=>n+x.quantity,0);$("#subtotal").textContent=money(v.subtotal??v.total);$("#discount").textContent="-"+money(v.discount);$("#total").textContent=money(v.total);$("#budget-text").textContent=money(v.total)+" of "+money(v.budget)+" budget";$("#budget-bar").style.width=Math.min(100,v.total/v.budget*100)+"%";$("#review").disabled=!v.items.length;$("#cart-items").innerHTML=v.items.length?v.items.map(x=>'<div class="cart-item"><span class="dish-icon">🍲</span><div><b>'+esc(x.name)+'</b><div class="muted">'+esc(x.restaurant_name)+'</div><div class="quantity"><button data-qty="'+esc(x.id)+'" data-version="'+v.version+'" data-n="'+(x.quantity-1)+'" aria-label="Decrease">−</button>'+x.quantity+'<button data-qty="'+esc(x.id)+'" data-version="'+v.version+'" data-n="'+(x.quantity+1)+'" aria-label="Increase">+</button></div></div><b>'+money(x.line_total)+'</b></div>').join(""):'<div class="empty-cart"><div class="empty-icon">♧</div><b>Nothing in your cart yet</b><p>Ask Genie or explore the menu to add something delicious.</p></div>'}
@@ -31,6 +33,11 @@ function renderReply(element, reply, hasDishes) {
   let text = conversationalText(reply) || (hasDishes
     ? "Here are the dishes I found."
     : "I couldn’t display that reply. Please try asking again.");
+  if (/please provide an explicit command/i.test(text)) text = "What would you like to change? You can choose a dish below or ask to view your cart.";
+  if (/^(?:I couldn't complete that action: )?[A-Z][A-Z_]+:/.test(text)) {
+    text = restrictionMessage(text);
+    element.classList.add("restriction");
+  }
   if (hasDishes && text.startsWith("Here are compatible options:") && text.endsWith("Tell me which one to add.")) {
     text = "Here are a few dishes that fit your request.";
   }
@@ -68,6 +75,7 @@ async function send(text) {
   $("#message").value = "";
   addMsg("user", text);
   try {
+    if (await handleRecommendationCommand(text)) return;
     const response = await fetch("/api/genie/chat", {
       method: "POST",
       headers: {Authorization: "Bearer " + token, "Content-Type": "application/json"},
@@ -98,15 +106,33 @@ async function send(text) {
         }
         if (event.metrics?.model_outcome === "unavailable") trace({name: "Model unavailable", status: "error"});
         const dishes = menuDishes(event.data).slice(0, 6);
+        if (dishes.length) {
+          if (recommendationGrid) {
+            recommendationGrid.querySelectorAll("[data-select-recommendation]").forEach(input => { input.disabled = true; });
+            if (recommendationGrid.selectionButton) recommendationGrid.selectionButton.disabled = true;
+          }
+          await fillRestaurantNames(dishes);
+          recentRecommendations = dishes;
+          selectedRecommendations.clear();
+        }
         const assistant = addMsg("assistant", "");
         renderReply(assistant, event.reply || reply, dishes.length > 0);
         if (dishes.length) {
           const grid = document.createElement("section");
           grid.className = "result-grid food-grid chat-food-grid";
           grid.setAttribute("aria-label", "Dishes from Genie");
-          grid.append(...dishes.map(dishCard));
+          recommendationGrid = grid;
+          grid.append(...dishes.map(recommendationCard));
           $("#messages").append(grid);
+          const actions = document.createElement("div");
+          actions.className = "chat-actions";
+          const add = actionButton("Add selected", () => addRecommendations([...selectedRecommendations]), "primary");
+          add.disabled = true;
+          actions.append(add);
+          grid.selectionButton = add;
+          $("#messages").append(actions);
         }
+        if (cart?.items?.length) appendCartActions();
         if (event.pending) {
           const button = document.createElement("button");
           button.className = "primary pending-approval";
@@ -136,6 +162,166 @@ function menuDishes(data) {
     ...dish,
     restaurant_name: dish.restaurant_name || data.restaurant?.name,
   }));
+}
+
+async function fillRestaurantNames(dishes) {
+  const names = new Map();
+  await Promise.all(dishes.filter(d => !d.restaurant_name && d.restaurant_id).map(async d => {
+    if (!names.has(d.restaurant_id)) {
+      names.set(d.restaurant_id, api("/api/restaurants/" + encodeURIComponent(d.restaurant_id))
+        .then(r => r.name).catch(() => ""));
+    }
+    d.restaurant_name = await names.get(d.restaurant_id);
+  }));
+}
+
+function restrictionMessage(message) {
+  const reason = String(message || "").replace(/^(?:I couldn't complete that action: )?[A-Z][A-Z_]+:\s*/, "")
+    .replace(/\. Please review the request\.?$/i, "").trim();
+  return reason ? reason.replace(/[.!?]$/, "") + ". Would you like to choose another option?"
+    : "This choice doesn’t meet the current requirements. Would you like to choose another option?";
+}
+
+function actionButton(label, action, style = "secondary") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = style;
+  button.textContent = label;
+  button.onclick = action;
+  return button;
+}
+
+function appendCartActions() {
+  const actions = document.createElement("div");
+  actions.className = "chat-actions";
+  actions.append(
+    actionButton("View Cart", () => {
+      const panel = $("#cart-panel");
+      panel.classList.add("open");
+      $(".shell").classList.remove("cart-hidden");
+    }),
+    actionButton("Review Order", () => review(), "primary")
+  );
+  $("#messages").append(actions);
+}
+
+function recommendationCard(dish, index) {
+  const card = document.createElement("article");
+  card.className = "food-card chat-recommendation";
+  card.dataset.dishId = dish.id;
+  card.innerHTML = `<img class="food-photo" alt="" width="360" height="240" loading="lazy">
+    <div class="food-card-copy">
+      <strong class="food-name">${esc(dish.name)}</strong>
+      <span class="food-meta">${esc(dish.restaurant_name || "Restaurant unavailable")}</span>
+      <span class="food-meta">${Number.isFinite(dish.rating) ? "★ " + esc(dish.rating) : "Rating unavailable"} · ${Number.isFinite(dish.delivery_eta_minutes) ? esc(dish.delivery_eta_minutes) + " min" : "ETA unavailable"}</span>
+      <strong>${money(dish.price)}</strong>
+      <label class="recommendation-select"><input type="checkbox" data-select-recommendation> Select</label>
+      <div class="chat-actions"></div>
+      <p class="restriction" role="alert" hidden></p>
+    </div>`;
+  showDishPhoto(card.querySelector("img"), dish);
+  card.addEventListener("click", event => {
+    if (!event.target.closest("button, input, label")) openDish(dish);
+  });
+  const checkbox = card.querySelector("input");
+  checkbox.setAttribute("aria-label", "Select " + dish.name);
+  checkbox.disabled = dish.available === false;
+  checkbox.onchange = () => {
+    if (checkbox.checked) selectedRecommendations.add(dish.id);
+    else selectedRecommendations.delete(dish.id);
+    updateRecommendationSelection();
+  };
+  const actions = card.querySelector(".chat-actions");
+  const add = actionButton("Add to Cart", () => addRecommendations([dish.id], card), "primary");
+  add.disabled = dish.available === false;
+  actions.append(add, actionButton("Details", () => openDish(dish)));
+  return card;
+}
+
+function updateRecommendationSelection() {
+  if (!recommendationGrid) return;
+  recommendationGrid.querySelectorAll("[data-select-recommendation]").forEach(input => {
+    input.checked = selectedRecommendations.has(input.closest("[data-dish-id]").dataset.dishId);
+  });
+  if (recommendationGrid.selectionButton) recommendationGrid.selectionButton.disabled = !selectedRecommendations.size;
+}
+
+let cartMutationPending = false;
+async function addRecommendations(ids, card = null) {
+  if (cartMutationPending || !ids.length) return;
+  cartMutationPending = true;
+  const error = card?.querySelector(".restriction");
+  if (error) { error.hidden = true; error.textContent = ""; }
+  let count = 0;
+  try {
+    for (const id of [...new Set(ids)]) {
+      renderCart(await api("/api/cart/items", "POST", {dish_id: id, quantity: 1}));
+      $$(".pending-approval").forEach(button => button.remove());
+      count++;
+      selectedRecommendations.delete(id);
+      updateRecommendationSelection();
+    }
+    addMsg("assistant", count === 1 ? "Added to your cart." : `Added ${count} dishes to your cart.`);
+    appendCartActions();
+  } catch (err) {
+    const message = err.code ? restrictionMessage(err.message) : "Couldn’t add that dish. Please try again.";
+    if (error) {
+      error.textContent = message;
+      const alternative = recentRecommendations.find(d => !ids.includes(d.id) && d.available !== false);
+      if (alternative) {
+        error.append(document.createTextNode(" "), actionButton("View another option", () => openDish(alternative)));
+      }
+      error.hidden = false;
+    }
+    else {
+      const notice = addMsg("assistant", (count ? `Added ${count} before the next dish was unavailable. ` : "") + message);
+      notice.classList.add("restriction");
+    }
+  } finally { cartMutationPending = false; }
+}
+
+async function handleRecommendationCommand(text) {
+  if (!recentRecommendations.length) return false;
+  const command = text.toLowerCase().trim().replace(/[.!?]+$/, "").replace(/^please\s+/, "");
+  let match = command.match(/^add (?:the )?(?:top|first) (\d+|one|two|three|four|five|six)(?: (?:items|dishes|ones))?$/);
+  if (match) {
+    const n = Number(match[1]) || ({one:1,two:2,three:3,four:4,five:5,six:6})[match[1]];
+    if (n > recentRecommendations.length) {
+      addMsg("assistant", `I only showed ${recentRecommendations.length} dishes. How many would you like?`);
+    } else await addRecommendations(recentRecommendations.slice(0, n).map(d => d.id));
+    return true;
+  }
+  if (/^(?:select|choose|add) (?:the )?cheapest(?: one| dish| item)?$/.test(command)) {
+    const cheapest = [...recentRecommendations].sort((a,b) => a.price - b.price)[0];
+    if (command.startsWith("add ")) await addRecommendations([cheapest.id]);
+    else {
+      selectedRecommendations.clear();
+      selectedRecommendations.add(cheapest.id);
+      updateRecommendationSelection();
+      addMsg("assistant", `Selected ${cheapest.name}, the cheapest option. Use Add selected when you’re ready.`);
+    }
+    return true;
+  }
+  match = command.match(/^remove (?:the )?(first|second|third|fourth|fifth|sixth|\d+)(?: (?:item|dish|one))?$/);
+  if (match) {
+    const index = ({first:0,second:1,third:2,fourth:3,fifth:4,sixth:5})[match[1]] ?? (Number(match[1]) - 1);
+    const dish = recentRecommendations[index];
+    if (!dish) addMsg("assistant", "That dish wasn’t in the last recommendations.");
+    else {
+      selectedRecommendations.delete(dish.id);
+      updateRecommendationSelection();
+      try {
+        const current = await api("/api/cart");
+        if (current.items.some(item => item.id === dish.id)) {
+          renderCart(await api("/api/cart/items/" + encodeURIComponent(dish.id), "DELETE"));
+          addMsg("assistant", `Removed ${dish.name} from your cart.`);
+          appendCartActions();
+        } else addMsg("assistant", `${dish.name} isn’t in your cart. I’ve cleared its selection.`);
+      } catch { addMsg("assistant", "Couldn’t update the cart. Please try again."); }
+    }
+    return true;
+  }
+  return false;
 }
 
 const dishPhotos = new Map([
@@ -327,7 +513,7 @@ async function schedules(){try{const r=await api("/api/calendar/orders");$("#sch
 async function guardian(){try{const r=await api("/api/guardian");$("#guardian-list").innerHTML=r.alerts.map(x=>'<div class="feature-card"><b>'+esc(x.reason)+'</b><p>'+esc(x.order_id)+'</p><button class="secondary" data-report="'+esc(x.order_id)+'">Resolve</button></div>').join("")||'<div class="feature-card">No delayed or cancelled orders detected.</div>'}catch(e){toast(e.message)}}
 function displayFeast(f){activeFeast=f.id;$("#feast-result").innerHTML='<div class="feature-card"><h3>'+esc(f.title)+'</h3><p>'+Object.keys(f.members).length+' members · '+money(f.budget)+'</p><p class="data-list">Group ID: '+esc(f.id)+'</p><button class="secondary" id="copy-feast">Copy invite link</button><button class="primary" id="optimize-feast">Find shared dishes</button><button class="secondary" id="feast-prepare">Prepare group cart</button><p>'+Object.values(f.members).map(m=>esc(m.name)+" ("+esc(m.diet)+")").join(", ")+'</p></div><div id="feast-options" class="result-grid"></div>';$("#feast-prepare").onclick=async()=>{try{renderCart(await api("/api/feast/"+f.id+"/prepare-cart","POST"));toast("Group cart ready for review")}catch(e){toast(e.message)}};$("#copy-feast").onclick=()=>navigator.clipboard.writeText(location.origin+f.join_path).then(()=>toast("Invite copied"));$("#optimize-feast").onclick=async()=>{try{const r=await api("/api/feast/"+f.id+"/optimize");$("#feast-options").innerHTML=r.shared_options.map(d=>'<div class="result"><h3>'+esc(d.name)+'</h3><p>'+money(d.group_total)+' for '+d.quantity+' people</p><button class="primary" data-feast-select="'+esc(d.id)+'">Select my portion</button></div>').join("")||"<p>No common compatible dishes within budget.</p>"}catch(e){toast(e.message)}}}
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;try{if(b.dataset.pane)show(b.dataset.pane);if(b.dataset.prompt)send(b.dataset.prompt);if(b.dataset.close)$("#"+b.dataset.close).close();if(b.dataset.add&&await requireAuth()){renderCart(await api("/api/cart/items","POST",{dish_id:b.dataset.add,quantity:1}));toast("Added to cart")}if(b.dataset.qty)renderCart(await api("/api/cart/items/"+encodeURIComponent(b.dataset.qty),"PUT",{quantity:Number(b.dataset.n),expected_version:Number(b.dataset.version)}));if(b.dataset.track)watchOrder(b.dataset.track);if(b.dataset.cancel&&confirm("Cancel this order?")){await api("/api/orders/"+b.dataset.cancel+"/cancel","POST");orders()}if(b.dataset.report){show("guardian");$("#guardian-form").elements.order_id.value=b.dataset.report}if(b.dataset.coupon){renderCart(await api("/api/cart/coupon","PUT",{code:b.dataset.coupon}));value()}if(b.dataset.ics){const r=await fetch("/api/calendar/orders/"+b.dataset.ics+"/ics",{headers:{Authorization:"Bearer "+token}});if(!r.ok)throw Error("Export failed");const url=URL.createObjectURL(await r.blob());const a=document.createElement("a");a.href=url;a.download="twiggy-order.ics";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}if(b.dataset.scheduleCancel&&confirm("Cancel scheduled order?")){await api("/api/calendar/orders/"+b.dataset.scheduleCancel+"/cancel","POST");schedules()}if(b.dataset.recovery){const r=await api("/api/guardian/recovery/"+b.dataset.recovery+"/prepare","POST",{dish_id:b.dataset.dish});renderCart(r.cart);toast("Replacement added for review")}if(b.dataset.feastSelect){displayFeast(await api("/api/feast/"+activeFeast+"/selection","PUT",{dish_id:b.dataset.feastSelect,quantity:1}));toast("Your choice saved")}}catch(err){toast(err.message)}});
-$("#chat-form").onsubmit=e=>{e.preventDefault();send($("#message").value)};$("#message").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send(e.target.value)}};$("#account").onclick=()=>{if(profile){const f=$("#auth-form").elements;for(const k of ["name","email","address","city","diet","budget"])f[k].value=profile[k]??"";f.allergens.value=profile.allergens.join(", ")}$("#auth-dialog").showModal()};$("#save-profile").onclick=async()=>{try{const d=new FormData($("#auth-form"));await api("/api/profile","PUT",{diet:d.get("diet"),city:d.get("city"),address:d.get("address")||"",budget:Number(d.get("budget")),allergens:String(d.get("allergens")||"").split(",").map(x=>x.trim()).filter(Boolean),latitude:profile.latitude,longitude:profile.longitude});await refresh();$("#auth-dialog").close();toast("Profile updated")}catch(err){toast(err.message)}};$("#auth-form").onsubmit=async e=>{e.preventDefault();try{await login(e.submitter.value)}catch(err){toast(err.message)}};$("#demo-login").onclick=()=>login("demo").catch(e=>toast(e.message));$("#logout").onclick=async()=>{try{await api("/api/auth/logout","POST")}catch{}sessionStorage.removeItem("twiggyToken");location.assign("/")};$("#search-form").onsubmit=e=>{e.preventDefault();search()};$("#review").onclick=()=>review();$("#confirm-order").onclick=confirmOrder;$("#clear").onclick=async()=>{if(!await requireAuth())return;try{renderCart(await api("/api/cart","DELETE"))}catch(e){toast(e.message)}};$("#value-refresh").onclick=value;$("#guardian-refresh").onclick=guardian;$("#menu-toggle").onclick=()=>$(".sidebar").classList.toggle("open");$("#cart-toggle").onclick=()=>$("#cart-panel").classList.toggle("open");$("#close-cart").onclick=()=>$("#cart-panel").classList.remove("open");$("#new-chat").onclick=async()=>{if(token)try{await api("/api/genie/reset","POST")}catch(e){return toast(e.message)}show("chat");$("#messages").innerHTML="";addMsg("assistant","What would you like to eat? Your current cart is retained.")};$("#voice").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast("Voice input is unavailable in this browser.");const rec=new SR();rec.lang="en-IN";rec.onresult=e=>{speak=true;$("#message").value=e.results[0][0].transcript;send($("#message").value)};rec.onerror=()=>toast("Microphone unavailable.");rec.start()};
+$("#chat-form").onsubmit=e=>{e.preventDefault();send($("#message").value)};$("#message").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send(e.target.value)}};$("#account").onclick=()=>{if(profile){const f=$("#auth-form").elements;for(const k of ["name","email","address","city","diet","budget"])f[k].value=profile[k]??"";f.allergens.value=profile.allergens.join(", ")}$("#auth-dialog").showModal()};$("#save-profile").onclick=async()=>{try{const d=new FormData($("#auth-form"));await api("/api/profile","PUT",{diet:d.get("diet"),city:d.get("city"),address:d.get("address")||"",budget:Number(d.get("budget")),allergens:String(d.get("allergens")||"").split(",").map(x=>x.trim()).filter(Boolean),latitude:profile.latitude,longitude:profile.longitude});await refresh();$("#auth-dialog").close();toast("Profile updated")}catch(err){toast(err.message)}};$("#auth-form").onsubmit=async e=>{e.preventDefault();try{await login(e.submitter.value)}catch(err){toast(err.message)}};$("#demo-login").onclick=()=>login("demo").catch(e=>toast(e.message));$("#logout").onclick=async()=>{try{await api("/api/auth/logout","POST")}catch{}sessionStorage.removeItem("twiggyToken");location.assign("/")};$("#search-form").onsubmit=e=>{e.preventDefault();search()};$("#review").onclick=()=>review();$("#confirm-order").onclick=confirmOrder;$("#clear").onclick=async()=>{if(!await requireAuth())return;try{renderCart(await api("/api/cart","DELETE"))}catch(e){toast(e.message)}};$("#value-refresh").onclick=value;$("#guardian-refresh").onclick=guardian;$("#menu-toggle").onclick=()=>$(".sidebar").classList.toggle("open");$("#cart-toggle").onclick=()=>$("#cart-panel").classList.toggle("open");$("#close-cart").onclick=()=>$("#cart-panel").classList.remove("open");$("#new-chat").onclick=async()=>{if(token)try{await api("/api/genie/reset","POST")}catch(e){return toast(e.message)}recentRecommendations=[];recommendationGrid=null;selectedRecommendations.clear();show("chat");$("#messages").innerHTML="";addMsg("assistant","What would you like to eat? Your current cart is retained.")};$("#voice").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast("Voice input is unavailable in this browser.");const rec=new SR();rec.lang="en-IN";rec.onresult=e=>{speak=true;$("#message").value=e.results[0][0].transcript;send($("#message").value)};rec.onerror=()=>toast("Microphone unavailable.");rec.start()};
 $("#portions-form").onsubmit=async e=>{e.preventDefault();if(!await requireAuth())return;try{const r=await api("/api/portions?"+new URLSearchParams(new FormData(e.target)));$("#portions-result").innerHTML='<div class="feature-card"><h3>'+r.suggested_quantity+' suggested items</h3><p>'+esc(r.note)+'</p></div>'}catch(err){toast(err.message)}};
 $("#schedule-form").onsubmit=e=>{e.preventDefault();const at=Math.floor(new Date(new FormData(e.target).get("date")).getTime()/1000);if(at<=Date.now()/1000+60)return toast("Choose at least one minute ahead.");review(at)};
 $("#feast-create").onsubmit=async e=>{e.preventDefault();if(!await requireAuth())return;const d=new FormData(e.target);try{displayFeast(await api("/api/feast","POST",{title:d.get("title"),budget:Number(d.get("budget"))}))}catch(err){toast(err.message)}};
