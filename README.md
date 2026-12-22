@@ -87,4 +87,18 @@ npx -y cf@1.3.0 deploy ./dist/landing-preview
 
 The full application needs a Python origin for authentication, carts, MCP, and streaming replies. Cloudflare Containers can run a Python origin behind a Worker and require Workers Paid. For a durable deployment, configure a separate PostgreSQL database and provide deployment settings as secrets. Keep the public demo isolated from local databases, payment credentials, and real commerce. [Cloudflare Containers setup](https://developers.cloudflare.com/containers/get-started/) · [Cloudflare Containers pricing](https://developers.cloudflare.com/containers/platform/pricing/)
 
+To build the Python backend image locally, run this from the repository root:
+
+```bash
+docker build -t twiggy-genie-backend backend
+```
+
+The build context is `backend`. The image serves Genie, the API and MCP. Use the full local setup above to serve the separate React homepage alongside Genie.
+
+## Render backend
+
+Create a Docker Web Service from this repository. In Render, set the branch to `main`, **Root Directory** to `backend`, **Dockerfile Path** to `./Dockerfile`, **Docker Build Context Directory** to `.`, and **Health Check Path** to `/health`. Leave **Docker Command** blank so the image starts Uvicorn on Render's assigned port. [Render Docker settings](https://render.com/docs/docker) · [Root-relative paths](https://render.com/docs/monorepo-support)
+
+For a public demo, set `DISABLE_ORDER_PLACEMENT=true`, `STRIPE_TEST_PAYMENTS=false`, and `ENABLE_EVAL_TOKEN=false`. Authentication uses the Render service's database. Set `DATABASE_URL` to a separate PostgreSQL database if accounts and carts must survive redeploys. Open `/genie` on the Render service URL.
+
 See [ARCHITECTURE.md](ARCHITECTURE.md) for more detail.
