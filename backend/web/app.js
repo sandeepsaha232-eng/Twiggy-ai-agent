@@ -105,32 +105,19 @@ async function send(text) {
           trace({name: "Model received " + event.metrics.model_fixture_sources.join(", "), status: "done"});
         }
         if (event.metrics?.model_outcome === "unavailable") trace({name: "Model unavailable", status: "error"});
-        const dishes = menuDishes(event.data).slice(0, 6);
+        const dishes = menuDishes(event.data);
         if (dishes.length) {
-          if (recommendationGrid) {
-            recommendationGrid.querySelectorAll("[data-select-recommendation]").forEach(input => { input.disabled = true; });
-            if (recommendationGrid.selectionButton) recommendationGrid.selectionButton.disabled = true;
-          }
           await fillRestaurantNames(dishes);
           recentRecommendations = dishes;
           selectedRecommendations.clear();
+          recommendationGrid = null;
         }
         const assistant = addMsg("assistant", "");
-        renderReply(assistant, event.reply || reply, dishes.length > 0);
         if (dishes.length) {
-          const grid = document.createElement("section");
-          grid.className = "result-grid food-grid chat-food-grid";
-          grid.setAttribute("aria-label", "Dishes from Genie");
-          recommendationGrid = grid;
-          grid.append(...dishes.map(recommendationCard));
-          $("#messages").append(grid);
-          const actions = document.createElement("div");
-          actions.className = "chat-actions";
-          const add = actionButton("Add selected", () => addRecommendations([...selectedRecommendations]), "primary");
-          add.disabled = true;
-          actions.append(add);
-          grid.selectionButton = add;
-          $("#messages").append(actions);
+          renderReply(assistant, "Here are the dishes I found for you.", true);
+          renderRestaurantTiles(dishes);
+        } else {
+          renderReply(assistant, event.reply || reply, false);
         }
         if (cart?.items?.length) appendCartActions();
         if (event.pending) {
@@ -157,7 +144,7 @@ async function send(text) {
 function menuDishes(data) {
   if (!data) return [];
   const dishes = data.suggestions || data.dishes || (data.restaurants || []).flatMap(restaurant =>
-    (restaurant.matching_dishes || []).slice(0, 3).map(dish => ({...dish, restaurant_name: restaurant.name})));
+    (restaurant.matching_dishes || []).map(dish => ({...dish, restaurant_name: restaurant.name})));
   return dishes.filter(dish => dish?.id && dish.name && Number.isFinite(dish.price)).map(dish => ({
     ...dish,
     restaurant_name: dish.restaurant_name || data.restaurant?.name,
@@ -619,3 +606,107 @@ api = async function (path, method = "GET", data) {
     throw error;
   }
 };
+
+// Restaurant menus use the same recommendation objects as contextual cart commands.
+const menuQuantities = new Map();
+let openMenuDishes = [];
+const menuDialog = $("#recommendation-dialog");
+
+function renderRestaurantTiles(dishes) {
+  const groups = new Map();
+  for (const dish of dishes) {
+    const key = dish.restaurant_id || dish.restaurant_name;
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    if (!groups.get(key).some(d => d.id === dish.id)) groups.get(key).push(dish);
+  }
+  const container = document.createElement("section");
+  container.className = "restaurant-tiles";
+  container.setAttribute("aria-label", "Recommended restaurant menus");
+  for (const group of groups.values()) {
+    const name = group[0].restaurant_name || "Restaurant";
+    const tile = actionButton(name + " · " + group.length + (group.length === 1 ? " dish ›" : " dishes ›"),
+      () => openRecommendationMenu(name, group), "secondary restaurant-tile");
+    container.append(tile);
+  }
+  if (groups.size) $("#messages").append(container);
+}
+
+function openRecommendationMenu(name, dishes) {
+  openMenuDishes = dishes;
+  $("#recommendation-title").textContent = name;
+  const rows = $("#recommendation-rows");
+  rows.replaceChildren();
+  for (const dish of dishes) {
+    const row = document.createElement("div");
+    row.className = "recommendation-row";
+    row.dataset.dishId = dish.id;
+    row.innerHTML = `<label class="menu-select"><input type="checkbox" aria-label="Select ${esc(dish.name)}"><b>${esc(dish.name)}</b></label>
+      <span class="food-meta">${money(dish.price)} · ${Number.isFinite(dish.delivery_eta_minutes) ? esc(dish.delivery_eta_minutes) + " min" : "ETA unavailable"}</span>
+      <div class="menu-controls"><label>Qty <input type="number" min="1" max="99" step="1" aria-label="Quantity for ${esc(dish.name)}"></label></div>
+      <p class="menu-status" role="status"></p>`;
+    const check = row.querySelector("[type=checkbox]");
+    const qty = row.querySelector("[type=number]");
+    qty.value = menuQuantities.get(dish.id) || 1;
+    check.checked = selectedRecommendations.has(dish.id);
+    check.disabled = dish.available === false;
+    check.onchange = () => {
+      if (check.checked) selectedRecommendations.add(dish.id);
+      else selectedRecommendations.delete(dish.id);
+      updateMenuSelection();
+    };
+    qty.onchange = () => menuQuantities.set(dish.id, qty.valueAsNumber);
+    const add = actionButton("Add to Cart", () => addMenuDishes([dish]), "primary");
+    add.disabled = dish.available === false;
+    row.querySelector(".menu-controls").append(add);
+    rows.append(row);
+  }
+  updateMenuSelection();
+  menuDialog.showModal();
+}
+
+function updateMenuSelection() {
+  const button = $("#add-menu-selected");
+  button.disabled = !openMenuDishes.some(d => selectedRecommendations.has(d.id));
+}
+
+let menuAdding = false;
+async function addMenuDishes(dishes) {
+  if (menuAdding) return;
+  menuAdding = true;
+  const rows = [...$("#recommendation-rows").children];
+  const findRow = id => rows.find(row => row.dataset.dishId === id);
+  try {
+    for (const dish of dishes) {
+      const row = findRow(dish.id);
+      if (!row) continue;
+      const qty = row.querySelector("[type=number]");
+      const status = row.querySelector(".menu-status");
+      if (!qty.reportValidity()) continue;
+      status.textContent = "";
+      status.className = "menu-status";
+      try {
+        const updated = await originalApi("/api/cart/items", "POST", {dish_id: dish.id, quantity: qty.valueAsNumber});
+        renderCart(updated);
+        status.textContent = "Added to cart.";
+        status.classList.add("success");
+        selectedRecommendations.delete(dish.id);
+        row.querySelector("[type=checkbox]").checked = false;
+        $$(".pending-approval").forEach(button => button.remove());
+      } catch (error) {
+        const labels = {
+          DIET_VIOLATION: "Conflicts with your dietary preference.",
+          ALLERGEN_VIOLATION: "Conflicts with your allergen profile.",
+          DISH_UNAVAILABLE: "Currently unavailable.",
+          RESTAURANT_CLOSED: "Restaurant is closed."
+        };
+        status.textContent = labels[error.code] || restrictionMessage(error.message);
+        status.classList.add("restriction");
+      }
+    }
+  } finally {
+    menuAdding = false;
+    updateMenuSelection();
+  }
+}
+$("#add-menu-selected").onclick = () => addMenuDishes(openMenuDishes.filter(d => selectedRecommendations.has(d.id)));

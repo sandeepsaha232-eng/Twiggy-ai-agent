@@ -78,6 +78,11 @@
     <button type="button" id="skip-budget" class="text-button wide" data-close="budget-dialog">Not now</button>
   </form>
 </dialog>
+<dialog id="recommendation-dialog" aria-labelledby="recommendation-title">
+  <div class="dialog-head"><h2 id="recommendation-title">Restaurant menu</h2><button class="icon-button" data-close="recommendation-dialog" aria-label="Close menu">×</button></div>
+  <div id="recommendation-rows"></div>
+  <button type="button" class="primary wide" id="add-menu-selected" disabled>Add selected to cart</button>
+</dialog>
 <dialog id="food-dialog" aria-labelledby="food-title">
   <div class="dialog-head"><h2 id="food-title">Dish details</h2><button type="button" class="icon-button" data-close="food-dialog" aria-label="Close dish details">×</button></div>
   <div id="food-detail"></div>

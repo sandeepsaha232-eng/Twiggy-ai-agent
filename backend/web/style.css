@@ -86,6 +86,22 @@
 .restriction { color: #a52d2d; background: #fff1ed; border: 1px solid #e7b5aa; border-radius: 10px; padding: 9px 12px; }
 .chat-recommendation .restriction { margin: 4px 0; font-size: 12px; }
 .quantity .remove-cart-item { width: auto; padding: 0 8px; color: var(--muted); }
+.restaurant-tiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.restaurant-tile { text-align: left; padding: 10px 14px; border-color: var(--line); background: var(--paper); color: var(--forest); }
+.restaurant-tile:hover { border-color: var(--sage); }
+#recommendation-dialog { width: min(560px, calc(100% - 24px)); overflow: hidden; }
+#recommendation-dialog[open] { display: flex; flex-direction: column; gap: 12px; }
+#recommendation-rows { overflow-y: auto; min-height: 0; }
+.recommendation-row { display: grid; gap: 7px; padding: 12px 2px; border-bottom: 1px solid var(--line); }
+.recommendation-row .menu-select { flex-direction: row; align-items: center; gap: 9px; margin: 0; font-size: 14px; color: var(--ink); }
+.menu-select input { width: auto; }
+.menu-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.menu-controls label { flex-direction: row; align-items: center; margin: 0; }
+.menu-controls input { width: 65px; padding: 7px; }
+.menu-controls button { padding: 8px 12px; }
+.menu-status { margin: 0; font-size: 12px; }
+.menu-status.success { color: var(--green); }
+.menu-status.restriction { color: #a52d2d; }
 #food-dialog { width: min(540px, calc(100% - 24px)); padding: clamp(15px, 4vw, 24px); }
 #food-dialog .dialog-head { gap: 12px; margin-bottom: 12px; }
 #food-dialog .food-photo { max-height: 240px; border-radius: 12px; }

@@ -242,7 +242,7 @@ async def llm_plan(g,text,state):
                 reply = msg.get("content") or "How can I help?"
                 if recommendations:
                     state["suggested"] = recommendations
-                    return reply, {"suggestions": recommendations}
+                    return "Here are the dishes I found for you.", {"suggestions": recommendations}
                 return reply, None
             for call in msg["tool_calls"]:
                 name=call["function"]["name"]
@@ -251,12 +251,11 @@ async def llm_plan(g,text,state):
                     data=await g.call(name,**json.loads(call["function"]["arguments"]))
                     sources.update(data.get("untrusted_source_text") or {})
                     if name=="search_restaurants":
-                        data={**data,"restaurants":[{**r,"matching_dishes":r["matching_dishes"][:5]} for r in data["restaurants"][:5]]}
                         recommendations = [{**dish, "restaurant_name": restaurant["name"]}
                                            for restaurant in data["restaurants"]
-                                           for dish in restaurant["matching_dishes"]][:6]
+                                           for dish in restaurant["matching_dishes"]]
                     elif name == "rank_meals":
-                        recommendations = data.get("suggestions", [])[:6]
+                        recommendations = data.get("suggestions", [])
                 except Exception:data={"error":"The requested tool could not be used."}
                 messages.append({"role":"tool","tool_call_id":call["id"],"content":json.dumps(data,ensure_ascii=False)})
     return "I need a little more information. What dish would you prefer?", None
