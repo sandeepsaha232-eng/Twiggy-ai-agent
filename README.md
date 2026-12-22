@@ -78,7 +78,7 @@ From `backend/`, run `../.venv/bin/python -m evals.run_adversarial` to rerun the
 
 The React/Vite landing page is hosted on Vercel; the Cloudflare landing preview is no longer the deployment path. The Python application remains a separate backend service (see [Render backend](#render-backend) below).
 
-When creating the Vercel project, set **Root Directory** to `Landing-page-frontend`, **Build Command** to `npm run build`, and **Output Directory** to `dist`. Configure rewrites so `/api/:path*`, `/genie`, and `/genie/:path*` are forwarded to the public backend service URL. This keeps login, chat, and API requests on the Vercel site origin while the backend continues to handle application behavior.
+When creating the Vercel project, set **Root Directory** to `Landing-page-frontend`, **Build Command** to `npm run build`, and **Output Directory** to `dist`. The [Vercel configuration](Landing-page-frontend/vercel.mjs) forwards `/api/:path*`, `/genie`, and `/genie/:path*` to the public Render backend. This keeps login, chat, and API requests on the Vercel site origin while the backend continues to handle application behavior.
 
 For local frontend development, keep the backend running and set `TWIGGY_BACKEND_URL` before starting Vite if it uses a different address. Vite uses that value to proxy requests to the backend.
 

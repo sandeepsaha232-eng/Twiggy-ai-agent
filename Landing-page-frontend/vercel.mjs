@@ -1,22 +1,16 @@
-const backend = process.env.TWIGGY_BACKEND_URL?.replace(/\/+$/, '');
-
-if (!backend) {
-  throw new Error('TWIGGY_BACKEND_URL is required');
-}
-
 export const config = {
   rewrites: [
     {
       source: '/api/:path*',
-      destination: `${backend}/api/:path*`,
+      destination: 'https://twiggy-ai-agent.onrender.com/api/:path*',
     },
     {
       source: '/genie',
-      destination: `${backend}/genie`,
+      destination: 'https://twiggy-ai-agent.onrender.com/genie',
     },
     {
       source: '/genie/:path*',
-      destination: `${backend}/genie/:path*`,
+      destination: 'https://twiggy-ai-agent.onrender.com/genie/:path*',
     },
   ],
 };
