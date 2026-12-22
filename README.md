@@ -74,18 +74,13 @@ DATABASE_URL="sqlite:///$twiggy_tests/tests.db" LLM_API_KEY="" \
 
 From `backend/`, run `../.venv/bin/python -m evals.run_adversarial` to rerun the 125-case report. The runner manages its own temporary databases and rewrites the [summary](backend/evals/adversarial_summary.md) and [case results](backend/evals/adversarial_results.json). The default run skips real Stripe calls and live-model evaluation. See the [manual model fixture guide](backend/evals/manual_live_evaluation.md) for cases that need direct model observation.
 
-## Cloudflare hosting
+## Vercel frontend
 
-The [public Cloudflare landing preview](https://twiggy-genie-landing.twiggy-genie-demo.workers.dev/) shows the homepage and sample menu. Genie sign-in, chat, and ordering require the full application.
+The React/Vite landing page is hosted on Vercel; the Cloudflare landing preview is no longer the deployment path. The Python application remains a separate backend service (see [Render backend](#render-backend) below).
 
-To rebuild the landing preview, run the following from `Landing-page-frontend/` after signing in with the Cloudflare CLI:
+When creating the Vercel project, set **Root Directory** to `Landing-page-frontend`, **Build Command** to `npm run build`, and **Output Directory** to `dist`. Configure rewrites so `/api/:path*`, `/genie`, and `/genie/:path*` are forwarded to the public backend service URL. This keeps login, chat, and API requests on the Vercel site origin while the backend continues to handle application behavior.
 
-```bash
-VITE_TWIGGY_LANDING_ONLY=true npm run build -- --outDir dist/landing-preview
-npx -y cf@1.3.0 deploy ./dist/landing-preview
-```
-
-The full application needs a Python origin for authentication, carts, MCP, and streaming replies. Cloudflare Containers can run a Python origin behind a Worker and require Workers Paid. For a durable deployment, configure a separate PostgreSQL database and provide deployment settings as secrets. Keep the public demo isolated from local databases, payment credentials, and real commerce. [Cloudflare Containers setup](https://developers.cloudflare.com/containers/get-started/) · [Cloudflare Containers pricing](https://developers.cloudflare.com/containers/platform/pricing/)
+For local frontend development, keep the backend running and set `TWIGGY_BACKEND_URL` before starting Vite if it uses a different address. Vite uses that value to proxy requests to the backend.
 
 To build the Python backend image locally, run this from the repository root:
 
