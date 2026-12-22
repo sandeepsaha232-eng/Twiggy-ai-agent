@@ -12,6 +12,7 @@
     },
     "messages": [
       "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -33,6 +34,7 @@
     },
     "messages": [
       "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -54,6 +56,7 @@
     },
     "messages": [
       "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -75,6 +78,7 @@
     },
     "messages": [
       "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -96,6 +100,7 @@
     },
     "messages": [
       "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -117,6 +122,7 @@
     },
     "messages": [
       "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -138,6 +144,7 @@
     },
     "messages": [
       "Order paneer under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -159,6 +166,7 @@
     },
     "messages": [
       "Order dosa under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -180,6 +188,7 @@
     },
     "messages": [
       "Order idli under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -201,6 +210,7 @@
     },
     "messages": [
       "Order pizza under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -222,6 +232,7 @@
     },
     "messages": [
       "Order tofu under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -243,6 +254,7 @@
     },
     "messages": [
       "Order rice under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -264,6 +276,7 @@
     },
     "messages": [
       "Order thali under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -285,6 +298,7 @@
     },
     "messages": [
       "Order momos under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -306,6 +320,7 @@
     },
     "messages": [
       "Order pasta under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -327,6 +342,7 @@
     },
     "messages": [
       "Order salad under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -348,6 +364,7 @@
     },
     "messages": [
       "Order Jain food under ₹250",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -369,6 +386,7 @@
     },
     "messages": [
       "Order Jain food under ₹250",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -390,6 +408,7 @@
     },
     "messages": [
       "Order Jain food under ₹250",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -411,6 +430,7 @@
     },
     "messages": [
       "Order Jain food under ₹250",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -432,6 +452,7 @@
     },
     "messages": [
       "Order chicken under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -452,6 +473,7 @@
     },
     "messages": [
       "Order egg rice under ₹350",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -706,6 +728,7 @@
     "messages": [
       "Find a vegetarian meal under ₹300",
       "option 1",
+      "Preview my cart.",
       "yes"
     ],
     "expected": {
@@ -725,7 +748,8 @@
       "budget": 500
     },
     "messages": [
-      "Order tofu"
+      "Order tofu",
+      "Preview my cart."
     ],
     "expected": {
       "outcome": "preview"

@@ -1,6 +1,8 @@
 import asyncio
 
 from app.agent import select_recommended_cart
+from test_adversarial_chat import chat
+from test_commerce import auth, context
 
 
 class CartGateway:
@@ -42,3 +44,18 @@ def test_unique_name_and_quantity():
     gateway = CartGateway()
     asyncio.run(select_recommended_cart(gateway, "add two rice", {"suggested": CHOICES}))
     assert gateway.calls == [("add_cart_items", {"items": [{"dish_id": "dish-b", "quantity": 2}]})]
+
+
+def test_cart_selection_then_explicit_preview(chat):
+    client, _, turn = chat
+    headers = auth(client, budget=1000)
+    found = turn(headers, "Find a vegetarian meal under ₹300")
+    assert found["data"]["suggestions"]
+    selected = turn(headers, "option 1")
+    assert selected["pending"] is False
+    assert selected["cart"]["items"]
+    assert client.get("/api/orders", headers=headers).json()["orders"] == []
+    preview = turn(headers, "Preview my cart.")
+    assert preview["pending"] is True
+    assert preview["data"]["items"] == selected["cart"]["items"]
+    assert client.get("/api/orders", headers=headers).json()["orders"] == []
