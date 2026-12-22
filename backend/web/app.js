@@ -520,3 +520,102 @@ $("#feast-create").onsubmit=async e=>{e.preventDefault();if(!await requireAuth()
 $("#feast-join").onsubmit=async e=>{e.preventDefault();if(!await requireAuth())return;try{displayFeast(await api("/api/feast/"+encodeURIComponent(new FormData(e.target).get("id"))+"/join","POST",{}))}catch(err){toast(err.message)}};
 $("#guardian-form").onsubmit=async e=>{e.preventDefault();if(!await requireAuth())return;const d=new FormData(e.target);try{const r=await api("/api/guardian/"+encodeURIComponent(d.get("order_id"))+"/report","POST",{reason:d.get("reason")});$("#recovery-list").innerHTML='<div class="feature-card"><h3>Replacement options</h3><p>'+esc(r.policy)+'</p></div>'+r.suggestions.map(x=>'<div class="feature-card"><b>'+esc(x.name)+'</b><p>'+money(x.price)+' · '+x.delivery_eta_minutes+' min</p><button class="primary" data-recovery="'+esc(r.id)+'" data-dish="'+esc(x.id)+'">Prepare replacement</button></div>').join("")}catch(err){toast(err.message)}};
 if(token)refresh().catch(()=>{sessionStorage.removeItem("twiggyToken");token=null;$("#auth-dialog").showModal()});else{renderCart({items:[],total:0,subtotal:0,discount:0,budget:500});$("#auth-dialog").showModal()}
+
+// Profile and cart feedback
+const profileDialog = $("#profile-dialog"), profileForm = $("#profile-form");
+$("#account").onclick = async () => {
+  if (!token) return $("#auth-dialog").showModal();
+  try {
+    await refresh();
+    $("#profile-identity").textContent = profile.name + " · " + profile.email;
+    for (const key of ["address", "city", "diet"]) profileForm.elements[key].value = profile[key] ?? "";
+    profileForm.elements.allergens.value = (profile.allergens || []).join(", ");
+    $("#profile-error").textContent = "";
+    profileDialog.showModal();
+  } catch { toast("Couldn’t load your profile. Try again."); }
+};
+profileForm.onsubmit = async event => {
+  event.preventDefault();
+  const f = profileForm.elements;
+  const submit = profileForm.querySelector("[type=submit]");
+  submit.disabled = true;
+  try {
+    await api("/api/profile", "PUT", {
+      address: f.address.value, city: f.city.value, diet: f.diet.value,
+      allergens: f.allergens.value.split(",").map(s => s.trim()).filter(Boolean),
+      latitude: profile.latitude, longitude: profile.longitude
+    });
+    await refresh();
+    profileDialog.close();
+    toast("Profile updated");
+  } catch { $("#profile-error").textContent = "Couldn’t save your profile. Please try again."; }
+  finally { submit.disabled = false; }
+};
+
+function promptFirstBudget() {
+  if (!profile?.id) return;
+  const key = "twiggyBudgetPrompt:" + profile.id;
+  if (localStorage.getItem(key)) return;
+  if (document.querySelector("dialog[open]")) return;
+  localStorage.setItem(key, "shown");
+  $("#budget-title").textContent = "Set your preferred budget";
+  budgetError.hidden = true;
+  budgetForm.elements.budget.value = profile.budget;
+  budgetDialog.showModal();
+}
+const originalRefresh = refresh;
+refresh = async function () {
+  await originalRefresh();
+  promptFirstBudget();
+};
+budgetDialog.addEventListener("close", () => { $("#budget-title").textContent = "Edit budget"; });
+
+function showCartFeedback(error) {
+  const dialog = $("#cart-feedback-dialog");
+  const reason = $("#cart-feedback-reason"), actions = $("#cart-feedback-actions");
+  actions.replaceChildren();
+  const budgetConflict = error.code === "BUDGET_EXCEEDED";
+  const message = String(error.message || "The cart could not be updated.").replace(/^[A-Z][A-Z_]+:\s*/, "");
+  const friendly = {
+    DIET_VIOLATION: "This dish conflicts with your dietary preference.",
+    ALLERGEN_VIOLATION: "This dish conflicts with your allergen profile.",
+    DISH_UNAVAILABLE: "This dish is currently unavailable.",
+    RESTAURANT_CLOSED: "This restaurant is currently closed."
+  };
+  reason.textContent = friendly[error.code] || (budgetConflict && cart && !message.includes("₹")
+    ? "Your active budget is " + money(cart.budget) + ". " + message
+    : message);
+  const close = () => dialog.close();
+  if (budgetConflict && cart?.items?.length) {
+    actions.append(actionButton("Remove item", () => {
+      close(); $(".shell").classList.remove("cart-hidden"); $("#cart-panel").classList.add("open");
+    }));
+  }
+  actions.append(actionButton("Show cheaper alternatives", () => {
+    close(); show("browse");
+    const form = $("#search-form");
+    form.elements.max_price.value = cart?.budget ?? profile?.budget ?? "";
+    search();
+  }));
+  if (budgetConflict) actions.append(actionButton("Change budget", () => {
+    close(); $("[data-edit-budget]").click();
+  }, "primary"));
+  if (!dialog.open) dialog.showModal();
+}
+
+const originalApi = api;
+api = async function (path, method = "GET", data) {
+  const cartChange = /^\/api\/cart(?:\/items(?:\/[^/?]+)?)?$/.test(path) &&
+    ["POST", "PUT", "DELETE"].includes(method);
+  try {
+    const result = await originalApi(path, method, data);
+    if (cartChange && Array.isArray(result.items)) {
+      renderCart(result);
+      toast("Cart updated");
+    }
+    return result;
+  } catch (error) {
+    if (cartChange && error.code) showCartFeedback(error);
+    throw error;
+  }
+};

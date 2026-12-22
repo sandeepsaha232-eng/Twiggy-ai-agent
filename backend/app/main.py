@@ -49,10 +49,11 @@ app = FastAPI(title="Twiggy Commerce API", version="0.1.0", lifespan=lifespan)
 Db = Annotated[Session, Depends(get_db)]
 Auth = Annotated[User, Depends(current_user)]
 
-def apply_profile(user, p):
+def apply_profile(user, p, *, set_budget=True):
     for key in ("diet","allergens","city","address","latitude","longitude"):
         setattr(user, key, getattr(p,key))
-    user.budget_paise = c.paise(p.budget)
+    if set_budget:
+        user.budget_paise = c.paise(p.budget)
 
 def profile_view(u):
     return {"id":u.id,"name":u.name,"email":u.email,"diet":u.diet,"allergens":u.allergens,"city":u.city,
@@ -110,7 +111,7 @@ def get_profile(user: Auth):
 
 @app.put("/api/profile")
 def update_profile(p: Profile, db: Db, user: Auth):
-    apply_profile(user,p)
+    apply_profile(user,p,set_budget="budget" in p.model_fields_set)
     user.cart_version += 1
     db.flush()
     # A profile update must not leave prohibited items in the cart.

@@ -46,6 +46,28 @@
 </div>
 <div id="toast" role="status"></div>
 <dialog id="auth-dialog"><form id="auth-form"><div class="dialog-head"><h2 id="auth-title">Welcome to Twiggy</h2><button type="button" class="icon-button" data-close="auth-dialog">×</button></div><p>Use a personal profile or try a fresh demo account.</p><label>Email<input name="email" type="email" placeholder="you@example.com"></label><label>Password<input name="password" type="password" minlength="8" placeholder="At least 8 characters"></label><div id="signup-fields"><label>Name<input name="name" placeholder="Your name"></label><label>Delivery address<input name="address" placeholder="Street, area"></label></div><div class="pair"><label>City<select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Kolkata</option><option>Chennai</option></select></label><label>Diet<select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select></label></div><label>Allergens (comma separated)<input name="allergens" placeholder="e.g. peanuts, milk"></label><label>Budget (₹)<input type="number" name="budget" min="1" value="500"></label><div class="pair"><button class="primary" name="mode" value="signup">Create account</button><button class="secondary" name="mode" value="login">Log in</button></div><button type="button" class="text-button wide" id="demo-login">Try demo account</button><button type="button" class="secondary wide" id="save-profile" hidden>Save profile changes</button><button type="button" class="text-button wide" id="logout" hidden>Log out</button></form></dialog>
+<dialog id="profile-dialog" aria-labelledby="profile-title">
+  <form id="profile-form">
+    <div class="dialog-head"><h2 id="profile-title">Your profile</h2><button type="button" class="icon-button" data-close="profile-dialog" aria-label="Close profile">×</button></div>
+    <fieldset><legend>Personal details</legend>
+      <p id="profile-identity"></p>
+      <label>Delivery address<input name="address" maxlength="500"></label>
+      <label>City<select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Kolkata</option><option>Chennai</option></select></label>
+    </fieldset>
+    <fieldset><legend>Food preferences</legend>
+      <label>Diet<select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="vegan">Vegan</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select></label>
+      <label>Allergens (comma separated)<input name="allergens"></label>
+    </fieldset>
+    <p id="profile-error" role="alert"></p>
+    <button class="primary wide" type="submit">Save profile</button>
+  </form>
+</dialog>
+<dialog id="cart-feedback-dialog" aria-labelledby="cart-feedback-title">
+  <div class="dialog-head"><h2 id="cart-feedback-title">Cart update</h2><button class="icon-button" data-close="cart-feedback-dialog" aria-label="Close">×</button></div>
+  <p id="cart-feedback-reason" role="alert"></p>
+  <div id="cart-feedback-actions"></div>
+  <button class="text-button wide" data-close="cart-feedback-dialog">Close</button>
+</dialog>
 <dialog id="confirm-dialog"><div class="dialog-head"><h2>Review order</h2><button class="icon-button" data-close="confirm-dialog">×</button></div><div id="confirm-content"></div><button id="confirm-order" class="primary wide">Confirm order</button><button class="text-button wide" data-close="confirm-dialog">Not now</button></dialog>
 <dialog id="budget-dialog" aria-labelledby="budget-title">
   <form id="budget-form">
@@ -53,6 +75,7 @@
     <label>Spending limit (₹)<input name="budget" type="number" min="0.01" max="100000" step="0.01" required></label>
     <p id="budget-error" role="alert" hidden></p>
     <button type="submit" class="primary wide">Save budget</button>
+    <button type="button" id="skip-budget" class="text-button wide" data-close="budget-dialog">Not now</button>
   </form>
 </dialog>
 <dialog id="food-dialog" aria-labelledby="food-title">

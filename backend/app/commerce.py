@@ -331,7 +331,7 @@ def cart_snapshot(db, user, validate=False):
     total = price["total"]
     budget=min(user.budget_paise,paise(rules["max_total"])) if rules.get("max_total") else user.budget_paise
     if validate and total > budget:
-        fail("BUDGET_EXCEEDED", "Cart exceeds your current budget")
+        fail("BUDGET_EXCEEDED", f"Your budget is ₹{rupees(budget):g}. This cart totals ₹{rupees(total):g}, which is ₹{rupees(total-budget):g} over budget.")
     if validate:
         binding = db.get(FeastCart, user.id)
         if binding:
