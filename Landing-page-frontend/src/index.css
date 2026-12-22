@@ -1,0 +1,335 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-luna-deep: #0b1906;
+  --color-luna-forest: #12290a;
+  --color-luna-moss: #1b3811;
+  --color-luna-card: #1d3016;
+  --color-luna-card-elevated: #27411c;
+  --color-luna-border: #3a562d;
+  --color-luna-accent: #55883b;
+  --color-luna-cream: #f4f7f0;
+  --color-luna-muted: #b6c4ab;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: #0b1906;
+  color: #f4f7f0;
+}
+
+body {
+  overflow-x: hidden;
+  background-color: #0b1906;
+}
+
+.font-display-serif {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+.hero-botanical-bg {
+  background:
+    radial-gradient(ellipse 66% 58% at 22% 10%, rgba(48, 112, 27, 0.58) 0%, rgba(22, 54, 12, 0.28) 46%, rgba(10, 24, 5, 0) 78%),
+    radial-gradient(ellipse 46% 48% at 78% 46%, rgba(36, 78, 22, 0.34) 0%, rgba(10, 24, 5, 0) 72%),
+    radial-gradient(ellipse 90% 45% at 50% 100%, rgba(8, 20, 4, 0.72) 0%, rgba(10, 24, 5, 0) 75%),
+    linear-gradient(155deg, #1b3e0f 0%, #102509 44%, #091704 100%);
+}
+
+.hero-sushi-blend {
+  -webkit-mask-image: radial-gradient(ellipse 58% 55% at 50% 50%, #000 39%, rgba(0, 0, 0, 0.76) 53%, rgba(0, 0, 0, 0.2) 66%, transparent 77%);
+  mask-image: radial-gradient(ellipse 58% 55% at 50% 50%, #000 39%, rgba(0, 0, 0, 0.76) 53%, rgba(0, 0, 0, 0.2) 66%, transparent 77%);
+}
+
+.platter-3d-stage {
+  perspective: 1150px;
+  transform: translate3d(0, var(--hero-parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+.platter-3d-interactive {
+  transform:
+    rotateX(calc(11deg + var(--platter-rx, 0deg)))
+    rotateY(calc(-15deg + var(--platter-ry, 0deg)))
+    rotateZ(-7deg)
+    translateZ(0);
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.platter-float-loop {
+  animation: luna-platter-float 7.2s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.platter-shadow-pulse {
+  animation: luna-shadow-breathe 7.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.platter-sheen {
+  background: radial-gradient(
+    circle at var(--platter-mx, 38%) var(--platter-my, 34%),
+    rgba(244, 249, 224, 0.16) 0%,
+    rgba(195, 224, 152, 0.06) 28%,
+    transparent 58%
+  );
+  opacity: var(--platter-glow, 0.35);
+  transition: opacity 320ms ease;
+}
+
+.section-forest-surface {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(36, 74, 22, 0.24) 0%, rgba(11, 25, 6, 0) 70%),
+    #0b1906;
+}
+
+.card-sheen {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px rgba(3, 10, 2, 0.35);
+}
+
+.card-sheen-elevated {
+  box-shadow:
+    inset 0 1px 0 rgba(190, 232, 160, 0.16),
+    0 26px 64px rgba(3, 10, 2, 0.48);
+}
+
+.card-3d-tilt {
+  transform: perspective(950px) rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg)) translateZ(0);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease, box-shadow 220ms ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.card-3d-spotlight {
+  background: radial-gradient(
+    280px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(218, 242, 194, 0.1),
+    transparent 65%
+  );
+  opacity: var(--card-glow, 0);
+  transition: opacity 260ms ease;
+}
+
+.ribbon-drift-a {
+  transform-origin: 70% 35%;
+  animation: luna-ribbon-drift-a 19s ease-in-out infinite;
+}
+
+.ribbon-drift-b {
+  transform-origin: 85% 65%;
+  animation: luna-ribbon-drift-b 24s ease-in-out infinite;
+}
+
+.ambient-orb-a {
+  animation: luna-orb-drift-a 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ambient-orb-b {
+  animation: luna-orb-drift-b 22s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.botanical-mote {
+  animation: luna-mote-rise var(--mote-dur, 14s) ease-in-out var(--mote-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.botanical-leaf {
+  animation: luna-leaf-drift var(--mote-dur, 16s) ease-in-out var(--mote-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.emblem-spin {
+  animation: luna-spin 28s linear infinite;
+}
+
+.emblem-orbit-a {
+  transform-origin: 70px 70px;
+  animation: luna-orbit-wobble-a 13s ease-in-out infinite;
+}
+
+.emblem-orbit-b {
+  transform-origin: 70px 70px;
+  animation: luna-orbit-wobble-b 17s ease-in-out infinite;
+}
+
+.emblem-core-float {
+  animation: luna-emblem-float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes luna-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes luna-platter-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotateZ(0deg) rotateX(0deg);
+  }
+  33% {
+    transform: translate3d(0, -11px, 12px) rotateZ(1.4deg) rotateX(2.5deg);
+  }
+  66% {
+    transform: translate3d(4px, -5px, 6px) rotateZ(-1deg) rotateX(-1.5deg);
+  }
+}
+
+@keyframes luna-shadow-breathe {
+  0%,
+  100% {
+    transform: scale(1) translateY(0px);
+    opacity: 0.56;
+  }
+  33% {
+    transform: scale(0.88) translateY(5px);
+    opacity: 0.36;
+  }
+  66% {
+    transform: scale(0.94) translateY(2px);
+    opacity: 0.45;
+  }
+}
+
+@keyframes luna-ribbon-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-22px, 16px, 0) scale(1.03);
+  }
+}
+
+@keyframes luna-ribbon-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.04);
+  }
+}
+
+@keyframes luna-orb-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(42px, 28px, 0) scale(1.12);
+    opacity: 0.96;
+  }
+}
+
+@keyframes luna-orb-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(-38px, -24px, 0) scale(1.15);
+    opacity: 0.85;
+  }
+}
+
+@keyframes luna-mote-rise {
+  0% {
+    transform: translate3d(0, 26px, 0) scale(0.75);
+    opacity: 0;
+  }
+  18% {
+    opacity: var(--mote-opacity, 0.5);
+  }
+  55% {
+    transform: translate3d(var(--mote-sway, 16px), -68px, 0) scale(1.05);
+    opacity: var(--mote-opacity, 0.5);
+  }
+  85% {
+    opacity: calc(var(--mote-opacity, 0.5) * 0.65);
+  }
+  100% {
+    transform: translate3d(calc(var(--mote-sway, 16px) * -0.5), -155px, 0) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes luna-leaf-drift {
+  0% {
+    transform: translate3d(0, -18px, 0) rotate(0deg) scale(0.9);
+    opacity: 0;
+  }
+  18% {
+    opacity: var(--mote-opacity, 0.42);
+  }
+  50% {
+    transform: translate3d(var(--mote-sway, 28px), 42px, 0) rotate(36deg) scale(1);
+    opacity: var(--mote-opacity, 0.42);
+  }
+  82% {
+    opacity: calc(var(--mote-opacity, 0.42) * 0.7);
+  }
+  100% {
+    transform: translate3d(calc(var(--mote-sway, 28px) * 1.4), 108px, 0) rotate(72deg) scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes luna-orbit-wobble-a {
+  0%,
+  100% {
+    transform: rotate(0deg) scaleX(1);
+  }
+  50% {
+    transform: rotate(18deg) scaleX(0.92);
+  }
+}
+
+@keyframes luna-orbit-wobble-b {
+  0%,
+  100% {
+    transform: rotate(0deg) scaleY(1);
+  }
+  50% {
+    transform: rotate(-22deg) scaleY(0.9);
+  }
+}
+
+@keyframes luna-emblem-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}

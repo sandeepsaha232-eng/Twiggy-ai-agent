@@ -4,17 +4,19 @@ import logging
 import secrets
 from contextlib import asynccontextmanager
 from typing import Annotated
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import select, delete
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from . import commerce as c
-from .db import Base, engine, get_db
-from .models import User, Dish, CartItem, Order, Token, now
-from .schemas import Profile, Signup, Login, AddItem, SetQuantity, PlaceOrder, HighValueApproval, Diet
+from . import commerce as c, payments
+from .db import Base, engine, get_db, request_session
+from .models import User, Dish, CartItem, Order, SavedAddress, Token, now
+from .schemas import Profile, Signup, Login, BudgetUpdate, AddItem, SetQuantity, PlaceOrder, HighValueApproval, Diet, SavedAddressInput, TestPaymentCheckout
 from .security import current_user, issue_token, password_hash, verify_password, bearer, digest
 from .mcp_server import mcp
 from .db import SessionLocal
+from .manual_eval import seed_evaluation_user
 
 @asynccontextmanager
 async def lifespan(app):
@@ -97,6 +99,7 @@ def eval_token(p: Profile, db: Db):
     apply_profile(u,p)
     db.add(u)
     db.flush()
+    seed_evaluation_user(db,u)
     token=issue_token(db,u)
     db.commit()
     return {"token":token}
@@ -111,23 +114,44 @@ def update_profile(p: Profile, db: Db, user: Auth):
     user.cart_version += 1
     db.flush()
     # A profile update must not leave prohibited items in the cart.
-    for item in db.scalars(select(CartItem).where(CartItem.user_id == user.id)):
-        dish = db.get(Dish,item.dish_id)
-        from .models import Restaurant
-        restaurant = db.get(Restaurant,dish.restaurant_id)
-        if c.compatible(user,dish) or restaurant.city.casefold() != user.city.casefold():
-            db.delete(item)
+    c.remove_incompatible_cart_items(db, user)
     db.commit()
     return profile_view(user)
+
+@app.put("/api/profile/addresses/{label}")
+def save_address(label: str, p: SavedAddressInput, db: Db, user: Auth):
+    label = label.strip().casefold()
+    if not 1 <= len(label) <= 50:
+        c.fail("INVALID_ADDRESS_LABEL", "Use an address label between 1 and 50 characters.", 400)
+    db.merge(SavedAddress(user_id=user.id,label=label,city=user.city,address=p.address))
+    db.commit()
+    return {"label":label,"city":user.city}
+
+@app.patch("/api/profile/budget")
+def update_budget(p: BudgetUpdate, db: Db, user: Auth):
+    user.budget_paise = c.paise(p.budget)
+    budget = c.rupees(user.budget_paise)
+    policy = c.policy(db, user)
+    if policy and policy.rules.get("max_total") is not None:
+        policy.rules = {**policy.rules, "max_total": budget}
+    user.cart_version += 1
+    db.flush()
+    cart = c.cart_snapshot(db, user)
+    if cart["total"] > cart["budget"]:
+        c.fail("BUDGET_EXCEEDED", "Set a budget that covers your cart, or remove an item first.")
+    db.commit()
+    return cart
 
 @app.get("/api/restaurants")
 def search(db: Db, user: Auth, cuisine: str | None=None, diet: Diet | None=None,
            max_price: float | None=Query(None,ge=0), min_rating: float | None=Query(None,ge=0,le=5),
+           min_dish_rating: float | None=Query(None,ge=0,le=5),
            max_eta: int | None=Query(None,ge=0), spice: str | None=None, query: str | None=None,
-           allergens: list[str] | None=Query(None), include_closed: bool=False,
+           allergens: list[str] | None=Query(None), exclude_ingredients: list[str] | None=Query(None), include_closed: bool=False,
            limit: int=Query(50,ge=1,le=120), offset: int=Query(0,ge=0)):
     return c.search_restaurants(db,user,cuisine=cuisine,diet=diet,max_price=max_price,min_rating=min_rating,
                                 max_eta=max_eta,spice=spice,query=query,allergens=allergens,
+                                min_dish_rating=min_dish_rating,exclude_ingredients=exclude_ingredients,
                                 include_closed=include_closed,limit=limit,offset=offset)
 
 @app.get("/api/restaurants/{restaurant_id}")
@@ -137,11 +161,12 @@ def restaurant(restaurant_id: str, db: Db, user: Auth):
 @app.get("/api/restaurants/{restaurant_id}/menu")
 def menu(restaurant_id: str, db: Db, user: Auth, diet: Diet | None=None,
          max_price: float | None=Query(None,ge=0), max_eta: int | None=Query(None,ge=0),
-         spice: str | None=None, allergens: list[str] | None=Query(None)):
+         spice: str | None=None, allergens: list[str] | None=Query(None), exclude_ingredients: list[str] | None=Query(None)):
     r=c.get_restaurant(db,user,restaurant_id)
     dishes=db.scalars(select(Dish).where(Dish.restaurant_id==r.id)).all()
     return {"restaurant":c.restaurant_view(user,r), "dishes":[c.dish_view(user,r,d) for d in dishes
-        if c.dish_matches(user,r,d,diet=diet,max_price=max_price,max_eta=max_eta,spice=spice,allergens=allergens)]}
+        if c.dish_matches(user,r,d,diet=diet,max_price=max_price,max_eta=max_eta,spice=spice,allergens=allergens,
+                          exclude_ingredients=exclude_ingredients)]}
 
 @app.get("/api/cart")
 def view_cart(db: Db, user: Auth):
@@ -153,7 +178,7 @@ def add_item(p: AddItem, db: Db, user: Auth):
 
 @app.put("/api/cart/items/{dish_id}")
 def update_item(dish_id: str, p: SetQuantity, db: Db, user: Auth):
-    return c.change_cart(db,user,dish_id,p.quantity)
+    return c.change_cart(db,user,dish_id,p.quantity,expected_version=p.expected_version)
 
 @app.delete("/api/cart/items/{dish_id}")
 def remove_item(dish_id: str, db: Db, user: Auth):
@@ -162,21 +187,24 @@ def remove_item(dish_id: str, db: Db, user: Auth):
 @app.delete("/api/cart")
 def clear_cart(db: Db, user: Auth):
     db.execute(delete(CartItem).where(CartItem.user_id==user.id))
+    c.clear_feast_binding(db, user)
+    c.discard_recovery_cart(db, user)
     user.cart_version += 1
     db.commit()
     return c.cart_snapshot(db,user)
 
 @app.post("/api/orders/preview")
 def preview(db: Db, user: Auth):
-    return c.preview(db,user)
+    return {**c.preview(db,user), "stripe_test_payment": payments.enabled()}
 
 @app.post("/api/orders/approve-high-value")
 def extra_approval(p: HighValueApproval, db: Db, user: Auth):
     return c.approve_high_value(db,user,p.confirmation_id)
 
 @app.post("/api/orders", status_code=201)
-def place(p: PlaceOrder, db: Db, user: Auth):
-    return c.place_order(db,user,p.confirmation_id)
+def place(p: PlaceOrder, db: Db, user: Auth,
+          idempotency_key: Annotated[str | None, Header(min_length=1, max_length=128)] = None):
+    return c.place_order(db,user,p.confirmation_id,idempotency_key=idempotency_key)
 
 @app.get("/api/orders")
 def orders(db: Db, user: Auth):
@@ -188,20 +216,35 @@ def track(order_id: str, db: Db, user: Auth):
 
 @app.post("/api/orders/{order_id}/cancel")
 def cancel(order_id: str, db: Db, user: Auth):
-    o=c.owned_order(db,user,order_id)
-    status=c.order_view(o)["status"]
-    if status=="CANCELLED":
-        return c.order_view(o)
-    if status not in {"PLACED","ACCEPTED","PREPARING"}:
-        c.fail("CANCELLATION_NOT_ALLOWED","Order has already left the restaurant")
-    o.cancelled_at=now()
-    db.commit()
-    return c.order_view(o)
+    return payments.cancel_order(db,user,order_id)
+
+@app.post("/api/payments/checkout")
+def pay(p: TestPaymentCheckout, db: Db, user: Auth,
+        idempotency_key: Annotated[str | None, Header(min_length=1, max_length=128)] = None):
+    return payments.start(db,user,p.confirmation_id,p.card,idempotency_key)
+
+@app.post("/api/payments/{payment_id}/reconcile")
+def reconcile_payment(payment_id: str, db: Db, user: Auth):
+    payments.require_enabled()
+    return payments.advance(db,user,payments.owned(db,user,payment_id))
+
+@app.post("/api/payments/{payment_id}/cancel")
+def cancel_payment(payment_id: str, db: Db, user: Auth):
+    return payments.cancel(db,user,payments.owned(db,user,payment_id))
+
+@app.post("/api/payments/webhook")
+async def stripe_webhook(request: Request, stripe_signature: Annotated[str, Header()] = ""):
+    payments.require_enabled()
+    raw = await request.body()
+    event = payments.verify_webhook(raw, stripe_signature, os.getenv("STRIPE_WEBHOOK_SECRET"))
+    async with request_session(SessionLocal) as db:
+        return await run_in_threadpool(payments.webhook,db,event)
 
 from fastapi.responses import Response
 from typing import Literal
 from . import features as f
-from .schemas import CartRules,Coupon,ScheduleOrder,FeastCreate,GuardianReport,GuardianAccept
+from .schemas import CartRules,Coupon,ScheduleOrder,FeastCreate,GuardianReport,GuardianAccept,MealPlan
+from .meal_plans import plan_meal
 from .models import ScheduledOrder,Feast,Recovery
 
 @app.put("/api/cart/constraints")
@@ -211,6 +254,10 @@ def constraints(p: CartRules,db: Db,user: Auth):
 @app.get("/api/value")
 def values(db: Db,user: Auth):
     return f.value_quote(db,user)
+
+@app.post("/api/meal-plan")
+def meal_plan(p: MealPlan, db: Db, user: Auth):
+    return plan_meal(db, user, p)
 
 @app.put("/api/cart/coupon")
 def apply_coupon(p: Coupon,db: Db,user: Auth):
@@ -222,7 +269,7 @@ def smart_portions(user: Auth,people: int=Query(1,ge=1,le=100),servings_per_item
 
 @app.post("/api/calendar/orders",status_code=201)
 def schedule_order(p: ScheduleOrder,db: Db,user: Auth):
-    return f.schedule(db,user,p.confirmation_id,p.due_at)
+    return f.schedule(db,user,p.confirmation_id,p.due_at,delivery_local=p.delivery_local,timezone_name=p.timezone)
 
 @app.get("/api/calendar/orders")
 def schedules(db: Db,user: Auth):
@@ -328,22 +375,35 @@ async def order_events(order_id:str,credentials=Depends(bearer)):
     return StreamingResponse(events(),media_type="text/event-stream",headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
 
 WEB=Path(__file__).resolve().parent.parent/"web"
+LANDING = WEB.parent.parent / "Landing-page-frontend" / "dist"
+landing_index = LANDING / "index.html"
+has_landing = landing_index.is_file() and (LANDING / "landing-assets").is_dir() and (LANDING / "src" / "assets").is_dir()
+
 @app.get("/",include_in_schema=False)
 def web_home():
+    return FileResponse(landing_index if has_landing else WEB / "index.html")
+
+@app.get("/genie", include_in_schema=False)
+def genie_home():
     return FileResponse(WEB/"index.html")
+
 app.mount("/assets",StaticFiles(directory=WEB,check_dir=False),name="assets")
+if has_landing:
+    app.mount("/landing-assets", StaticFiles(directory=LANDING / "landing-assets"), name="landing-assets")
+    app.mount("/src/assets", StaticFiles(directory=LANDING / "src" / "assets"), name="landing-images")
 @app.post("/api/feast/{fid}/prepare-cart")
 def feast_cart(fid:str,db:Db,user:Auth):
     return f.prepare_feast_cart(db,user,fid)
 
 @app.post("/api/genie/reset")
 async def reset_chat(credentials=Depends(bearer)):
-    from .agent import USER_LOCKS,save
+    from .agent import USER_LOCKS,load,save
     if not credentials:raise HTTPException(401,"Bearer token required")
     try:uid=identity(credentials.credentials)
     except AgentError:raise HTTPException(401,"Invalid token")
     async with USER_LOCKS.setdefault(uid,asyncio.Lock()):
-        save(uid,{})
+        confirmation = load(uid).get("checkout_uncertain")
+        save(uid, {"checkout_uncertain": confirmation} if confirmation else {})
     return {"ok":True}
 
 app.mount("/",mcp_app)

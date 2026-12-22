@@ -3,30 +3,31 @@ from contextlib import asynccontextmanager
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
-from app.db import Base, make_engine, get_db
+from app.db import Base, make_engine, get_db, request_session
 from app.main import app
+from app import mcp_server
 from app.seed import load_catalogue, read_rows
 from app.models import Confirmation, Order, Restaurant, now
 
 @pytest.fixture
-def context(tmp_path):
+def context(tmp_path, monkeypatch):
     engine=make_engine(f"sqlite:///{tmp_path/'test.db'}")
     factory=sessionmaker(bind=engine,expire_on_commit=False)
     Base.metadata.create_all(engine)
     root=Path(__file__).resolve().parent.parent/"data"
     with factory() as db:
         load_catalogue(db,read_rows(root/"demo_restaurants.json"),read_rows(root/"demo_dishes.json"))
-    def override():
-        with factory() as db:
-            try:
-                yield db
-            finally:
-                db.rollback()
+    async def override():
+        async with request_session(factory) as db:
+            yield db
     app.dependency_overrides[get_db]=override
+    monkeypatch.setattr(mcp_server, "SessionLocal", factory)
+    monkeypatch.setattr(mcp_server.mcp.session_manager, "_has_started", False)
     original=app.router.lifespan_context
     @asynccontextmanager
     async def isolated_lifespan(app):
-        yield
+        async with mcp_server.mcp.session_manager.run():
+            yield
     app.router.lifespan_context=isolated_lifespan
     try:
         with TestClient(app) as client:

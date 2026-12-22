@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f5f0"><title>Twiggy · Genie</title><link rel="stylesheet" href="/assets/style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#12290a"><title>Twiggy · Genie</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+<link rel="stylesheet" href="/assets/style.css"></head>
 <body>
 <div class="shell">
 <aside class="sidebar">
@@ -20,14 +27,14 @@
   <div class="side-bottom"><div class="connection"><i></i> MCP connected via server</div><button class="account" id="account"><span class="avatar">G</span><span><b id="account-name">Guest</b><small id="account-city">Sign in to personalize</small></span><span>›</span></button></div>
 </aside>
 <main class="main">
-  <header class="top"><button id="menu-toggle" class="icon-button mobile-only" aria-label="Menu">☰</button><div><span class="crumb">Your food companion</span><h1 id="pane-title">Genie</h1></div><div class="top-actions"><span id="diet-pill" class="pill">Personalized</span><button class="icon-button" id="cart-toggle" aria-label="Toggle cart">Cart <span id="cart-count">0</span></button></div></header>
+  <header class="top"><button id="menu-toggle" class="icon-button mobile-only" aria-label="Menu">☰</button><div><span class="crumb">Your food companion</span><h1 id="pane-title">Genie</h1></div><div class="top-actions"><button type="button" id="edit-budget" class="pill" data-edit-budget aria-label="Edit budget">Budget</button><button class="icon-button" id="cart-toggle" aria-label="Toggle cart">Cart <span id="cart-count">0</span></button></div></header>
   <section id="chat" class="pane shown">
     <div id="messages" class="messages">
       <div class="welcome" id="welcome"><div class="orb">✦</div><div class="eyebrow">YOUR AI FOOD COMPANION</div><h2>What are you<br>craving today?</h2><p>Discover meals, build your cart, and order on your terms.</p><div class="prompts"><button data-prompt="Order something spicy under ₹300, vegetarian, no peanuts, within 30 minutes">🌶 <b>Something spicy</b><small>Under ₹300 · no peanuts</small></button><button data-prompt="Find a Jain-friendly meal under ₹250">◉ <b>Jain-friendly</b><small>Thoughtful choices</small></button><button data-prompt="Find quick food under ₹200">◷ <b>Quick & affordable</b><small>Ready when you are</small></button></div></div>
     </div>
     <div class="composer-wrap"><form id="chat-form" class="composer"><button type="button" id="voice" class="mic" title="Voice input" aria-label="Voice input">♩</button><textarea id="message" rows="1" placeholder="Ask Genie anything about food…" required></textarea><button type="submit" id="send" aria-label="Send" class="send">↑</button></form><div class="chat-note">Genie never places an order without your confirmation. <span>Simulated catalogue.</span></div></div>
   </section>
-  <section id="browse" class="pane"><div class="section-head"><h2>Find your next favorite</h2><p>Browse the catalogue with your preferences applied.</p></div><form class="filters" id="search-form"><input name="query" placeholder="Search dishes or restaurants"><select name="cuisine"><option value="">All cuisines</option><option>North Indian</option><option>South Indian</option><option>Chinese</option><option>Italian</option><option>Bengali</option><option>Hyderabadi</option></select><input name="max_price" type="number" min="1" placeholder="Max ₹"><button class="primary">Search</button></form><div id="browse-list" class="result-grid"></div></section>
+  <section id="browse" class="pane"><div class="section-head"><h2>Find your next favorite</h2><p>Browse the catalogue with your preferences applied.</p></div><form class="filters" id="search-form"><input name="query" placeholder="Search dishes or restaurants"><select name="cuisine"><option value="">All cuisines</option><option>North Indian</option><option>South Indian</option><option>Chinese</option><option>Italian</option><option>Bengali</option><option>Hyderabadi</option></select><input name="max_price" type="number" min="1" placeholder="Max ₹"><button class="primary">Search</button></form><div id="browse-list" class="result-grid food-grid"></div></section>
   <section id="orders" class="pane"><div class="section-head"><h2>Your orders</h2><p>Track and manage your simulated deliveries.</p></div><div id="order-list" class="stack"></div></section>
   <section id="guardian" class="pane"><div class="section-head"><h2>Genie Guardian</h2><p>Check delayed or cancelled orders and prepare a safe replacement.</p></div><button class="primary" id="guardian-refresh">Check my orders</button><div id="guardian-list" class="stack"></div><form id="guardian-form" class="feature-form"><label>Order ID<input name="order_id" required placeholder="Your order ID"></label><label>What happened?<select name="reason"><option value="delayed">Delayed</option><option value="wrong_item">Wrong item</option><option value="unavailable">Unavailable</option><option value="cancelled">Cancelled</option></select></label><button class="primary">Find recovery options</button></form><div id="recovery-list" class="stack"></div></section>
   <section id="feast" class="pane"><div class="section-head"><h2>Genie Feast</h2><p>Choose food together without compromising individual preferences.</p></div><form id="feast-create" class="feature-form"><label>Group name<input name="title" value="Dinner together" required></label><label>Group budget (₹)<input name="budget" type="number" min="1" value="1000" required></label><button class="primary">Create a group</button></form><form id="feast-join" class="feature-form"><label>Group ID<input name="id" required placeholder="Paste shared group ID"></label><button class="secondary">Join group</button></form><div id="feast-result" class="stack"></div></section>
@@ -35,10 +42,27 @@
   <section id="calendar" class="pane"><div class="section-head"><h2>Genie Calendar</h2><p>Schedule your reviewed cart and export it to your calendar.</p></div><form id="schedule-form" class="feature-form"><label>Delivery time<input name="date" type="datetime-local" required></label><button class="primary">Review scheduled order</button></form><div id="schedule-list" class="stack"></div></section>
   <section id="value" class="pane"><div class="section-head"><h2>Value Engine</h2><p>Compare demo coupons and affordable alternatives.</p></div><button class="primary" id="value-refresh">Compare offers</button><div id="value-list" class="stack"></div></section>
 </main>
-<aside class="cart-panel" id="cart-panel"><div class="cart-heading"><div><div class="eyebrow">YOUR SELECTION</div><h2>Live cart</h2></div><button class="icon-button" id="close-cart" aria-label="Close cart">×</button></div><div id="cart-items" class="cart-items"></div><div class="cart-footer"><div class="line"><span>Subtotal</span><b id="subtotal">₹0</b></div><div class="line"><span>Discount</span><b id="discount">₹0</b></div><div class="line total"><span>Total</span><b id="total">₹0</b></div><div class="budget"><span id="budget-text">Your budget</span><div class="bar"><div id="budget-bar"></div></div></div><button id="review" class="primary wide" disabled>Review order →</button><button id="clear" class="text-button">Clear cart</button></div></aside>
+<aside class="cart-panel" id="cart-panel"><div class="cart-heading"><div><div class="eyebrow">YOUR SELECTION</div><h2>Live cart</h2></div><button class="icon-button" id="close-cart" aria-label="Close cart">×</button></div><div id="cart-items" class="cart-items"></div><div class="cart-footer"><div class="line"><span>Subtotal</span><b id="subtotal">₹0</b></div><div class="line"><span>Discount</span><b id="discount">₹0</b></div><div class="line total"><span>Total</span><b id="total">₹0</b></div><div class="budget"><div class="line"><span id="budget-text">Your budget</span><button type="button" class="text-button" data-edit-budget>Edit budget</button></div><div class="bar"><div id="budget-bar"></div></div></div><button id="review" class="primary wide" disabled>Review order →</button><button id="clear" class="text-button">Clear cart</button></div></aside>
 </div>
 <div id="toast" role="status"></div>
 <dialog id="auth-dialog"><form id="auth-form"><div class="dialog-head"><h2 id="auth-title">Welcome to Twiggy</h2><button type="button" class="icon-button" data-close="auth-dialog">×</button></div><p>Use a personal profile or try a fresh demo account.</p><label>Email<input name="email" type="email" placeholder="you@example.com"></label><label>Password<input name="password" type="password" minlength="8" placeholder="At least 8 characters"></label><div id="signup-fields"><label>Name<input name="name" placeholder="Your name"></label><label>Delivery address<input name="address" placeholder="Street, area"></label></div><div class="pair"><label>City<select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Kolkata</option><option>Chennai</option></select></label><label>Diet<select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select></label></div><label>Allergens (comma separated)<input name="allergens" placeholder="e.g. peanuts, milk"></label><label>Budget (₹)<input type="number" name="budget" min="1" value="500"></label><div class="pair"><button class="primary" name="mode" value="signup">Create account</button><button class="secondary" name="mode" value="login">Log in</button></div><button type="button" class="text-button wide" id="demo-login">Try demo account</button><button type="button" class="secondary wide" id="save-profile" hidden>Save profile changes</button><button type="button" class="text-button wide" id="logout" hidden>Log out</button></form></dialog>
 <dialog id="confirm-dialog"><div class="dialog-head"><h2>Review order</h2><button class="icon-button" data-close="confirm-dialog">×</button></div><div id="confirm-content"></div><button id="confirm-order" class="primary wide">Confirm order</button><button class="text-button wide" data-close="confirm-dialog">Not now</button></dialog>
+<dialog id="budget-dialog" aria-labelledby="budget-title">
+  <form id="budget-form">
+    <div class="dialog-head"><h2 id="budget-title">Edit budget</h2><button type="button" class="icon-button" data-close="budget-dialog" aria-label="Close budget editor">×</button></div>
+    <label>Spending limit (₹)<input name="budget" type="number" min="0.01" max="100000" step="0.01" required></label>
+    <p id="budget-error" role="alert" hidden></p>
+    <button type="submit" class="primary wide">Save budget</button>
+  </form>
+</dialog>
+<dialog id="food-dialog" aria-labelledby="food-title">
+  <div class="dialog-head"><h2 id="food-title">Dish details</h2><button type="button" class="icon-button" data-close="food-dialog" aria-label="Close dish details">×</button></div>
+  <div id="food-detail"></div>
+  <form id="food-add-form">
+    <label>Quantity<input type="number" name="quantity" min="1" max="99" step="1" value="1" required></label>
+    <button type="submit" class="primary">Add to cart</button>
+    <p id="food-add-error" role="alert"></p>
+  </form>
+</dialog>
 <script src="/assets/app.js" defer></script>
 </body></html>

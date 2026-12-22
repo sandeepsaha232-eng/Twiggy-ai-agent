@@ -1,4 +1,8 @@
 import os
+from contextlib import asynccontextmanager
+
+from anyio import CancelScope, CapacityLimiter, to_thread
+from anyio.lowlevel import RunVar
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
@@ -20,11 +24,24 @@ def make_engine(url: str):
 
 engine = make_engine(os.getenv("DATABASE_URL", "sqlite:///./twiggy.db"))
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
+_rest_transactions = RunVar("twiggy_rest_transactions", default=None)
 
-def get_db():
-    with SessionLocal() as db:
+@asynccontextmanager
+async def request_session(factory):
+    # Backpressure before dispatching sync dependencies keeps worker capacity
+    # available for route handlers and rollback while other requests hold DB locks.
+    limiter = _rest_transactions.get()
+    if limiter is None:
+        limiter = CapacityLimiter(8)
+        _rest_transactions.set(limiter)
+    async with limiter:
+        db = factory()
         try:
             yield db
-        except Exception:
-            db.rollback()
-            raise
+        finally:
+            with CancelScope(shield=True):
+                await to_thread.run_sync(db.close)
+
+async def get_db():
+    async with request_session(SessionLocal) as db:
+        yield db

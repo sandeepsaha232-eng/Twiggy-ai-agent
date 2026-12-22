@@ -23,7 +23,7 @@ If you previously seeded the 3-restaurant demo, use a clean DB (e.g. `export DAT
 
 ### Enable LLM agent
 
-Genie has a deterministic intent handler for the zero-key demo and optional OpenAI-compatible tool-calling orchestration. Set your own API key (never commit it):
+Genie has a deterministic intent handler for the zero-key demo and optional read-only OpenAI-compatible tool calling. Explicit cart changes, checkout previews, and approval are handled by the controller. Set your own API key (never commit it):
 
 ```bash
 export LLM_API_KEY='your-key'
@@ -36,6 +36,8 @@ uvicorn app.main:app --port 8000
 ```
 
 Use another OpenAI-compatible provider by supplying its base URL and model. No paid provider was invoked in the included test run. Replies are sent as SSE text chunks with real-time tool traces; the optional model adapter currently buffers provider responses rather than streaming raw model tokens.
+
+For manual adversarial testing, use the [case fixture launcher](backend/evals/manual_live_evaluation.md). It provides a disposable catalogue and demo account for each case and disables order placement.
 
 ## Test token and MCP
 

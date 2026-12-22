@@ -3,9 +3,10 @@ import argparse
 import csv
 import json
 from pathlib import Path
+from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
 from .db import Base, engine, SessionLocal
-from .models import Restaurant, Dish
+from .models import Restaurant, RestaurantCharges, Dish, DishIngredients, DishNutrition, DishStock
 from .commerce import paise
 from .schemas import Diet
 
@@ -21,6 +22,9 @@ class RestaurantInput(BaseModel):
     latitude: float | None = Field(default=None,ge=-90,le=90)
     longitude: float | None = Field(default=None,ge=-180,le=180)
     distance_km: float | None = Field(default=None,ge=0)
+    delivery_fee: float | None = Field(default=None, ge=0, le=100000)
+    packaging_per_item: float | None = Field(default=None, ge=0, le=100000)
+    tax_basis_points: int | None = Field(default=None, ge=0, le=10000)
 
 class DishInput(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, allow_inf_nan=False)
@@ -36,6 +40,14 @@ class DishInput(BaseModel):
     prep_minutes: int = Field(ge=0,le=300)
     rating: float = Field(default=0,ge=0,le=5)
     available: bool = True
+    stock: int | None = Field(default=None, ge=0)
+    protein_g: float | None = Field(default=None, ge=0, le=1000)
+    calories: int | None = Field(default=None, ge=0, le=10000)
+    servings: float | None = Field(default=None, gt=0, le=50)
+    course: Literal["starter", "main", "dessert", "beverage"] | None = None
+    ingredients: list[str] | None = None
+    trace_allergens: list[str] | None = None
+    description: str = ""
 
 def read_rows(path):
     path=Path(path)
@@ -66,10 +78,10 @@ def normalize_row(row, restaurant):
         row["diet"]="veg" if is_veg else "nonveg"
     if not restaurant and "diet" in row:
         row["diet"]={"vegetarian":"veg","non-veg":"nonveg","non vegetarian":"nonveg","non-vegetarian":"nonveg","egg":"eggetarian"}.get(str(row["diet"]).casefold(),str(row["diet"]).casefold())
-    for key in ("cuisine",) if restaurant else ("allergens",):
+    for key in ("cuisine",) if restaurant else ("allergens", "ingredients", "trace_allergens"):
         if isinstance(row.get(key),str):
             raw=row[key].strip()
-            if not raw and key=="allergens":
+            if not raw and key!="cuisine":
                 row[key]=None
             elif raw.startswith("["):
                 row[key]=json.loads(raw)
@@ -86,14 +98,48 @@ def load_catalogue(db, restaurants, dishes):
     if len({r.id for r in rs})!=len(rs) or len({d.id for d in ds})!=len(ds):
         raise ValueError("Duplicate catalogue identifiers")
     for r in rs:
-        db.merge(Restaurant(**r.model_dump()))
+        values = r.model_dump()
+        delivery = values.pop("delivery_fee")
+        packaging = values.pop("packaging_per_item")
+        tax = values.pop("tax_basis_points")
+        db.merge(Restaurant(**values))
+        if any(value is not None for value in (delivery, packaging, tax)):
+            db.flush()
+            db.merge(RestaurantCharges(restaurant_id=r.id, delivery_paise=paise(delivery or 0),
+                                       packaging_paise_per_item=paise(packaging or 0), tax_basis_points=tax or 0))
     db.flush()
     for d in ds:
         values=d.model_dump()
+        stock=values.pop("stock")
+        protein=values.pop("protein_g")
+        calories=values.pop("calories")
+        servings=values.pop("servings")
+        course=values.pop("course")
+        ingredients=values.pop("ingredients")
+        traces=values.pop("trace_allergens")
+        description=values.pop("description")
         values["price_paise"]=paise(values.pop("price"))
         if values["price_paise"] <= 0:
             raise ValueError("Dish price must be at least one paisa")
         db.merge(Dish(**values))
+        if ingredients is not None or traces is not None or description:
+            db.flush()
+            db.merge(DishIngredients(dish_id=d.id, ingredients=ingredients, trace_allergens=traces,
+                                     description=description))
+        elif (facts := db.get(DishIngredients, d.id)) is not None:
+            db.delete(facts)
+        if stock is not None:
+            db.flush()
+            db.merge(DishStock(dish_id=d.id, remaining=stock))
+        if any(value is not None for value in (protein, calories, servings, course)):
+            db.flush()
+            db.merge(DishNutrition(dish_id=d.id,
+                protein_mg=paise(protein * 10) if protein is not None else None, calories=calories,
+                serving_millis=paise(servings * 10) if servings is not None else None, course=course))
+        else:
+            nutrition = db.get(DishNutrition, d.id)
+            if nutrition is not None:
+                db.delete(nutrition)
     db.commit()
     return len(rs),len(ds)
 

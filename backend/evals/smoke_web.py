@@ -13,7 +13,7 @@ def run(url):
         page=browser.new_page(viewport={"width":1440,"height":900})
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
-        page.goto(url,wait_until="domcontentloaded")
+        page.goto(url.rstrip("/") + "/genie",wait_until="domcontentloaded")
         page.get_by_role("button",name="Try demo account").click()
         page.wait_for_function("document.querySelector('#auth-dialog').open === false")
         page.locator("#message").fill("Order spicy vegetarian food under ₹300 no peanuts")

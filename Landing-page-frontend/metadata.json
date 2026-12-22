@@ -1,0 +1,6 @@
+{
+  "name": "Luna East",
+  "description": "Authentic Asian bowls, freshly crafted maki sushi, and street-food favorites delivered fresh from Luna East.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
