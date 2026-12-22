@@ -33,6 +33,8 @@ import {
 
 const STORAGE_CART = 'luna_east_cart_v1';
 const STORAGE_ORDERS = 'luna_east_orders_v1';
+const landingPreview = import.meta.env.VITE_TWIGGY_LANDING_ONLY === 'true';
+const previewMessage = 'Genie sign-in and ordering are unavailable in this landing preview.';
 
 function readStorage<T>(key: string, fallback: T): T {
   try {
@@ -71,6 +73,7 @@ export default function App() {
   }, [cart]);
 
   useEffect(() => {
+    if (landingPreview) return;
     const token = sessionStorage.getItem('twiggyToken');
     if (!token) return;
     const controller = new AbortController();
@@ -132,6 +135,7 @@ export default function App() {
   };
 
   const handleQuickAdd = (dish: Dish) => {
+    if (landingPreview) return showToast(previewMessage);
     setCart((prev) => addItemToCart(prev, dish, { quantity: 1 }));
     showToast(`Added ${dish.name} to order`);
   };
@@ -145,6 +149,7 @@ export default function App() {
       notes: string;
     }
   ) => {
+    if (landingPreview) return showToast(previewMessage);
     setCart((prev) => addItemToCart(prev, dish, options));
     showToast(`Added ${options.quantity}x ${dish.name} to order`);
   };
@@ -193,14 +198,16 @@ export default function App() {
         cartCount={cartCount}
         user={user}
         onNavigate={navigateTo}
-        onOpenCart={() => setCartOpen(true)}
-        onOpenAuth={() => setAuthOpen(true)}
+        onOpenCart={() => landingPreview ? showToast(previewMessage) : setCartOpen(true)}
+        onOpenAuth={() => landingPreview ? showToast(previewMessage) : setAuthOpen(true)}
       />
 
       <main>
         <Hero
+          landingPreview={landingPreview}
           onGetStarted={() => {
-            if (user) window.location.assign('/genie');
+            if (landingPreview) navigateTo('menu');
+            else if (user) window.location.assign('/genie');
             else setAuthOpen(true);
           }}
           onExploreFeatures={() => navigateTo('features')}

@@ -10,6 +10,7 @@ import { FEATURE_PILLARS, HERO_SUSHI_IMAGE } from '../data/menu';
 import { Card3D } from './Card3D';
 
 interface HeroProps {
+  landingPreview: boolean;
   onGetStarted: () => void;
   onExploreFeatures: () => void;
   onSelectSignatureDish: () => void;
@@ -127,6 +128,7 @@ function PillarIcon({ icon }: { icon: 'leaf' | 'chef' | 'clock' }) {
 }
 
 export function Hero({
+  landingPreview,
   onGetStarted,
   onExploreFeatures,
   onSelectSignatureDish,
@@ -322,13 +324,16 @@ export function Hero({
               with simulated offers—Genie assists, you decide.
             </p>
 
+            {landingPreview && (
+              <p className="mb-4 text-sm text-[#c7d4bd]">Public landing preview. Genie sign-in and ordering are unavailable here.</p>
+            )}
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={onGetStarted}
                 className="inline-flex items-center justify-center gap-2.5 h-[44px] sm:h-[46px] lg:h-[50px] px-5 sm:px-6 lg:px-7 rounded-xl bg-white text-[#102209] hover:bg-[#e8f1e0] text-[13.5px] lg:text-[14.5px] font-semibold transition-all duration-200 hover:-translate-y-0.5 shadow-[0_14px_32px_rgba(0,0,0,0.3)] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
               >
-                <span>Get Started</span>
+                <span>{landingPreview ? 'Browse menu' : 'Get Started'}</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
               </button>
 

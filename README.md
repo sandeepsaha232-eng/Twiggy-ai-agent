@@ -76,6 +76,15 @@ From `backend/`, run `../.venv/bin/python -m evals.run_adversarial` to rerun the
 
 ## Cloudflare hosting
 
+The [public Cloudflare landing preview](https://twiggy-genie-landing.twiggy-genie-demo.workers.dev/) shows the homepage and sample menu. Genie sign-in, chat, and ordering require the full application.
+
+To rebuild the landing preview, run the following from `Landing-page-frontend/` after signing in with the Cloudflare CLI:
+
+```bash
+VITE_TWIGGY_LANDING_ONLY=true npm run build -- --outDir dist/landing-preview
+npx -y cf@1.3.0 deploy ./dist/landing-preview
+```
+
 The full application needs a Python origin for authentication, carts, MCP, and streaming replies. Cloudflare Containers can run a Python origin behind a Worker and require Workers Paid. For a durable deployment, configure a separate PostgreSQL database and provide deployment settings as secrets. Keep the public demo isolated from local databases, payment credentials, and real commerce. [Cloudflare Containers setup](https://developers.cloudflare.com/containers/get-started/) · [Cloudflare Containers pricing](https://developers.cloudflare.com/containers/platform/pricing/)
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for more detail.
