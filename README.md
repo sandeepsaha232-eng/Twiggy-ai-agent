@@ -4,6 +4,8 @@ Twiggy Genie is a food-ordering demo built for the AccioJob India AI Open hackat
 
 The catalogue contains 120 synthetic restaurants and 3,000 synthetic dishes across six Indian cities. All orders and fulfillment are simulated. Stripe checkout is opt-in and accepts only Stripe test methods.
 
+For persistent likes, dislikes, semantic retrieval and read-only team access, see [Food memory setup and API](backend/FOOD-MEMORY.md). Download the local embedding model before using food memory.
+
 ## Run the full app locally
 
 Use Python 3.12+ and Node.js 22.12+ or 24 LTS. Run these commands from the repository root:

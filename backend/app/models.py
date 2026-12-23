@@ -190,6 +190,31 @@ class ChatState(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     state: Mapped[dict] = mapped_column(JSON, default=dict)
 
+class FoodPreference(Base):
+    __tablename__ = "food_preferences"
+    __table_args__ = (UniqueConstraint("user_id", "kind", "value"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    value: Mapped[str] = mapped_column(String(200))
+    sentiment: Mapped[str] = mapped_column(String(10))
+    updated_at: Mapped[int] = mapped_column(Integer, default=now)
+
+class FoodPreferenceChunk(Base):
+    __tablename__ = "food_preference_chunks"
+    preference_id: Mapped[str] = mapped_column(ForeignKey("food_preferences.id", ondelete="CASCADE"), primary_key=True)
+    text: Mapped[str] = mapped_column(Text)
+    model: Mapped[str] = mapped_column(String(150))
+    vector: Mapped[list] = mapped_column(JSON)
+
+class FoodMemoryAccess(Base):
+    __tablename__ = "food_memory_access"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    digest: Mapped[str] = mapped_column(String(64), unique=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    team: Mapped[str] = mapped_column(String(100))
+    expires_at: Mapped[int] = mapped_column(Integer)
+
 class ScheduledOrder(Base):
     __tablename__ = "scheduled_orders"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)

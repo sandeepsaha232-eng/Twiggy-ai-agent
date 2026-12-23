@@ -27,3 +27,16 @@ jobs:
           python -m evals.smoke_mcp
           python -m evals.run --output /tmp/twiggy-ci-evals.json
           python -c 'import json; s=json.load(open("/tmp/twiggy-ci-evals.json"))["summary"]; assert s["task_success_rate"] >= 0.95 and s["constraint_violations"] == 0, s'
+      - name: Prepare multilingual embedding model
+        run: python -m app.food_memory --download-model
+      - name: Replay RAG scenarios
+        env:
+          PYTHONPATH: .:tests
+          DATABASE_URL: "sqlite:///:memory:"
+          HF_HUB_OFFLINE: "1"
+          LLM_API_KEY: ""
+          DISABLE_ORDER_PLACEMENT: "true"
+          STRIPE_TEST_PAYMENTS: "false"
+          ENABLE_EVAL_TOKEN: "false"
+          AUTO_SEED_SYNTHETIC: "false"
+        run: python -m evals.run_rag

@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: twiggy-genie-rag-staging
+    runtime: docker
+    branch: staging/rag-memory
+    autoDeployTrigger: checksPass
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: twiggy-genie-rag-staging-db
+          property: connectionString
+      - key: AUTO_SEED_SYNTHETIC
+        value: "true"
+      - key: ENABLE_EVAL_TOKEN
+        value: "false"
+      - key: DISABLE_ORDER_PLACEMENT
+        value: "true"
+      - key: STRIPE_TEST_PAYMENTS
+        value: "true"
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: LLM_SHARE_FOOD_MEMORY
+        value: "false"
+databases:
+  - name: twiggy-genie-rag-staging-db
+    databaseName: twiggy_rag_staging
+    plan: free
+    ipAllowList: []

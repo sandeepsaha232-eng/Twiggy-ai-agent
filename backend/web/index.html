@@ -23,6 +23,7 @@
     <button class="nav" data-pane="portions"><span>◉</span> Smart Portions</button>
     <button class="nav" data-pane="calendar"><span>▦</span> Genie Calendar</button>
     <button class="nav" data-pane="value"><span>◇</span> Value Engine</button>
+    <button class="nav" data-pane="food-memory"><span>♡</span> Food memory</button>
   </nav>
   <div class="side-bottom"><div class="connection"><i></i> MCP connected via server</div><button class="account" id="account"><span class="avatar">G</span><span><b id="account-name">Guest</b><small id="account-city">Sign in to personalize</small></span><span>›</span></button></div>
 </aside>
@@ -41,6 +42,17 @@
   <section id="portions" class="pane"><div class="section-head"><h2>Smart Portions</h2><p>Estimate the number of servings for a meal.</p></div><form id="portions-form" class="feature-form"><label>People<input name="people" type="number" min="1" max="100" value="2"></label><label>Servings per dish<input name="servings_per_item" type="number" min=".1" max="20" step=".1" value="1"></label><label>Appetite<select name="appetite"><option value="regular">Regular</option><option value="light">Light</option><option value="hearty">Hearty</option></select></label><button class="primary">Calculate</button></form><div id="portions-result" class="stack"></div></section>
   <section id="calendar" class="pane"><div class="section-head"><h2>Genie Calendar</h2><p>Schedule your reviewed cart and export it to your calendar.</p></div><form id="schedule-form" class="feature-form"><label>Delivery time<input name="date" type="datetime-local" required></label><button class="primary">Review scheduled order</button></form><div id="schedule-list" class="stack"></div></section>
   <section id="value" class="pane"><div class="section-head"><h2>Value Engine</h2><p>Compare demo coupons and affordable alternatives.</p></div><button class="primary" id="value-refresh">Compare offers</button><div id="value-list" class="stack"></div></section>
+  <section id="food-memory" class="pane">
+    <div class="section-head"><h2>Food memory</h2><p>Manage the dishes and cuisines Genie remembers for your suggestions.</p></div>
+    <form id="food-memory-form" class="feature-form">
+      <label>Type<select name="kind"><option value="dish">Dish</option><option value="cuisine">Cuisine</option></select></label>
+      <label>Catalogue name<input name="value" maxlength="200" required></label>
+      <label>Preference<select name="sentiment"><option value="like">Like</option><option value="dislike">Dislike</option></select></label>
+      <button class="primary" type="submit">Save preference</button>
+    </form>
+    <p id="food-memory-status" role="status"></p>
+    <div id="food-memory-list" class="stack"></div>
+  </section>
 </main>
 <aside class="cart-panel" id="cart-panel"><div class="cart-heading"><div><div class="eyebrow">YOUR SELECTION</div><h2>Live cart</h2></div><button class="icon-button" id="close-cart" aria-label="Close cart">×</button></div><div id="cart-items" class="cart-items"></div><div class="cart-footer"><div class="line"><span>Subtotal</span><b id="subtotal">₹0</b></div><div class="line"><span>Discount</span><b id="discount">₹0</b></div><div class="line total"><span>Total</span><b id="total">₹0</b></div><div class="budget"><div class="line"><span id="budget-text">Your budget</span><button type="button" class="text-button" data-edit-budget>Edit budget</button></div><div class="bar"><div id="budget-bar"></div></div></div><button id="review" class="primary wide" disabled>Review order →</button><button id="clear" class="text-button">Clear cart</button></div></aside>
 </div>
@@ -86,6 +98,8 @@
 <dialog id="food-dialog" aria-labelledby="food-title">
   <div class="dialog-head"><h2 id="food-title">Dish details</h2><button type="button" class="icon-button" data-close="food-dialog" aria-label="Close dish details">×</button></div>
   <div id="food-detail"></div>
+  <div class="chat-actions" id="food-feedback-actions"></div>
+  <p id="food-feedback-status" role="status"></p>
   <form id="food-add-form">
     <label>Quantity<input type="number" name="quantity" min="1" max="99" step="1" value="1" required></label>
     <button type="submit" class="primary">Add to cart</button>

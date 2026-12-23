@@ -6,12 +6,12 @@ let token=sessionStorage.getItem("twiggyToken"),profile=null,cart=null,busy=fals
 let recentRecommendations=[], recommendationGrid=null;
 const selectedRecommendations=new Set();
 function toast(msg){const el=$("#toast");el.textContent=msg;el.style.display="block";clearTimeout(el.timer);el.timer=setTimeout(()=>el.style.display="none",4000)}
-async function api(path,method="GET",data){const opts={method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})}};if(data!==undefined)opts.body=JSON.stringify(data);const r=await fetch(path,opts);if(!r.ok){let v;try{v=await r.json()}catch{v={detail:r.statusText}};throw Object.assign(Error(typeof v.detail==="string"?v.detail:v.detail?.message||JSON.stringify(v.detail)), {code:v.detail?.code})}return r.json()}
+async function api(path,method="GET",data){const opts={method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})}};if(data!==undefined)opts.body=JSON.stringify(data);const r=await fetch(path,opts);if(!r.ok){let v;try{v=await r.json()}catch{v={detail:r.statusText}};throw Object.assign(Error(typeof v.detail==="string"?v.detail:v.detail?.message||JSON.stringify(v.detail)), {code:v.detail?.code})}return r.status===204?null:r.json()}
 function renderCart(v){cart=v;$("#edit-budget").textContent="Budget "+money(v.budget);$("#cart-count").textContent=v.items.reduce((n,x)=>n+x.quantity,0);$("#subtotal").textContent=money(v.subtotal??v.total);$("#discount").textContent="-"+money(v.discount);$("#total").textContent=money(v.total);$("#budget-text").textContent=money(v.total)+" of "+money(v.budget)+" budget";$("#budget-bar").style.width=Math.min(100,v.total/v.budget*100)+"%";$("#review").disabled=!v.items.length;$("#cart-items").innerHTML=v.items.length?v.items.map(x=>'<div class="cart-item"><span class="dish-icon">🍲</span><div><b>'+esc(x.name)+'</b><div class="muted">'+esc(x.restaurant_name)+'</div><div class="quantity"><button data-qty="'+esc(x.id)+'" data-version="'+v.version+'" data-n="'+(x.quantity-1)+'" aria-label="Decrease">−</button>'+x.quantity+'<button data-qty="'+esc(x.id)+'" data-version="'+v.version+'" data-n="'+(x.quantity+1)+'" aria-label="Increase">+</button><button class="remove-cart-item" data-qty="'+esc(x.id)+'" data-version="'+v.version+'" data-n="0" aria-label="Remove item">Remove</button></div></div><b>'+money(x.line_total)+'</b></div>').join(""):'<div class="empty-cart"><div class="empty-icon">♧</div><b>Nothing in your cart yet</b><p>Ask Genie or explore the menu to add something delicious.</p></div>'}
-async function refresh(){if(!token)return;profile=await api("/api/profile");$("#account-name").textContent=profile.name;$("#account-city").textContent=profile.city;$("#logout").hidden=false;$("#save-profile").hidden=false;renderCart(await api("/api/cart"))}
+async function refresh(){if(!token)return;profile=await api("/api/profile");$("#account-name").textContent=profile.name;$("#account-city").textContent=profile.city;$("#logout").hidden=false;$("#save-profile").hidden=false;renderCart(await api("/api/cart"));if($("#food-memory").classList.contains("shown"))loadFoodMemory()}
 async function login(mode){const fd=new FormData($("#auth-form")),get=k=>fd.get(k);let body={diet:get("diet"),city:get("city"),budget:Number(get("budget")),allergens:String(get("allergens")||"").split(",").map(x=>x.trim()).filter(Boolean),address:get("address")||""};let path="/api/eval/token";if(mode==="signup"){path="/api/auth/signup";body={...body,name:get("name"),email:get("email"),password:get("password")}}else if(mode==="login"){path="/api/auth/login";body={email:get("email"),password:get("password")}}token=(await api(path,"POST",body)).token;sessionStorage.setItem("twiggyToken",token);$("#auth-dialog").close();await refresh();const fid=new URLSearchParams(location.search).get("feast");if(fid){show("feast");displayFeast(await api("/api/feast/"+encodeURIComponent(fid)+"/join","POST",{}))}toast("You're ready to order")}
 async function requireAuth(){if(!token){$("#auth-dialog").showModal();return false}return true}
-function show(p){$$(".pane").forEach(x=>x.classList.toggle("shown",x.id===p));$$(".nav").forEach(x=>x.classList.toggle("active",x.dataset.pane===p));$("#pane-title").textContent=$('.nav[data-pane="'+p+'"]').textContent.trim().replace(/^[^a-zA-Z]+/,"");$(".sidebar").classList.remove("open");if(!token)return;if(p==="browse")search();if(p==="orders")orders();if(p==="value")value();if(p==="calendar")schedules();if(p==="guardian")guardian()}
+function show(p){$$(".pane").forEach(x=>x.classList.toggle("shown",x.id===p));$$(".nav").forEach(x=>x.classList.toggle("active",x.dataset.pane===p));$("#pane-title").textContent=$('.nav[data-pane="'+p+'"]').textContent.trim().replace(/^[^a-zA-Z]+/,"");$(".sidebar").classList.remove("open");if(p==="food-memory"){loadFoodMemory();return}if(!token)return;if(p==="browse")search();if(p==="orders")orders();if(p==="value")value();if(p==="calendar")schedules();if(p==="guardian")guardian()}
 function addMsg(role,text){$("#welcome")?.remove();const el=document.createElement("div");el.className="msg "+role;el.textContent=text;$("#messages").append(el);$("#messages").scrollTop=$("#messages").scrollHeight;return el}
 function trace(event){let el=$$("#messages .trace").reverse().find(x=>x.dataset.tool===event.name && x.dataset.state==="running");if(!el){el=document.createElement("div");el.className="trace";el.dataset.tool=event.name;$("#messages").append(el)}el.dataset.state=event.status;el.textContent=(event.status==="done"?"✓ ":event.status==="error"?"! ":"• ")+event.name.replaceAll("_"," ")+(event.status==="running"?"…":"");el.classList.toggle("error",event.status==="error");$("#messages").scrollTop=$("#messages").scrollHeight}
 function conversationalText(reply) {
@@ -114,7 +114,7 @@ async function send(text) {
         }
         const assistant = addMsg("assistant", "");
         if (dishes.length) {
-          renderReply(assistant, "Here are the dishes I found for you.", true);
+          renderReply(assistant, event.data?.memory_note || "Here are the dishes I found for you.", true);
           renderRestaurantTiles(dishes);
         } else {
           renderReply(assistant, event.reply || reply, false);
@@ -373,6 +373,13 @@ function openDish(dish) {
   foodForm.reset();
   foodForm.hidden = !available;
   $("#food-add-error").textContent = "";
+  const feedback = $("#food-feedback-actions");
+  const status = $("#food-feedback-status");
+  status.textContent = "";
+  feedback.replaceChildren(...["like", "dislike"].map(sentiment =>
+    actionButton(sentiment === "like" ? "Like this dish" : "Dislike this dish",
+      () => saveDishFeedback(dish, sentiment, status))
+  ));
   foodDialog.showModal();
 }
 
@@ -658,7 +665,10 @@ function openRecommendationMenu(name, dishes) {
     qty.onchange = () => menuQuantities.set(dish.id, qty.valueAsNumber);
     const add = actionButton("Add to Cart", () => addMenuDishes([dish]), "primary");
     add.disabled = dish.available === false;
-    row.querySelector(".menu-controls").append(add);
+    const status = row.querySelector(".menu-status");
+    row.querySelector(".menu-controls").append(add,
+      actionButton("Like", () => saveDishFeedback(dish, "like", status)),
+      actionButton("Dislike", () => saveDishFeedback(dish, "dislike", status)));
     rows.append(row);
   }
   updateMenuSelection();
@@ -710,3 +720,70 @@ async function addMenuDishes(dishes) {
   }
 }
 $("#add-menu-selected").onclick = () => addMenuDishes(openMenuDishes.filter(d => selectedRecommendations.has(d.id)));
+
+// Food memory stores only preferences the customer explicitly selects or states.
+async function saveDishFeedback(dish, sentiment, status) {
+  if (!await requireAuth()) return;
+  status.textContent = "Saving preference…";
+  try {
+    await api("/api/food-memory", "POST", {kind: "dish", value: dish.name, sentiment});
+    status.textContent = "Saved to your food memory.";
+  } catch (error) {
+    status.textContent = error.message || "Couldn’t save this preference.";
+  }
+}
+
+async function loadFoodMemory() {
+  const list = $("#food-memory-list");
+  const status = $("#food-memory-status");
+  list.replaceChildren();
+  if (!token) {
+    status.textContent = "Sign in to manage your food memory.";
+    return;
+  }
+  status.textContent = "Loading preferences…";
+  try {
+    const result = await api("/api/food-memory");
+    status.textContent = result.preferences.length ? "" : "No saved preferences yet.";
+    for (const preference of result.preferences) {
+      const row = document.createElement("div");
+      row.className = "feature-card";
+      const label = document.createElement("span");
+      label.textContent = (preference.sentiment === "like" ? "Likes " : "Dislikes ") + preference.value;
+      row.append(label, actionButton("Remove", async () => {
+        try {
+          await api("/api/food-memory/" + encodeURIComponent(preference.id), "DELETE");
+          await loadFoodMemory();
+        } catch (error) {
+          status.textContent = error.message || "Couldn’t remove this preference.";
+        }
+      }));
+      list.append(row);
+    }
+  } catch (error) {
+    status.textContent = error.message || "Couldn’t load preferences.";
+  }
+}
+
+$("#food-memory-form").onsubmit = async event => {
+  event.preventDefault();
+  if (!await requireAuth()) return;
+  const form = event.currentTarget;
+  const button = form.querySelector("button");
+  const status = $("#food-memory-status");
+  button.disabled = true;
+  try {
+    await api("/api/food-memory", "POST", {
+      kind: form.elements.kind.value,
+      value: form.elements.value.value,
+      sentiment: form.elements.sentiment.value,
+    });
+    form.elements.value.value = "";
+    await loadFoodMemory();
+    toast("Preference saved");
+  } catch (error) {
+    status.textContent = error.message || "Couldn’t save this preference.";
+  } finally {
+    button.disabled = false;
+  }
+};

@@ -136,3 +136,12 @@
 .top #edit-budget { display: inline-flex; align-items: center; border: 1px solid var(--line); white-space: nowrap; }
 #edit-budget:hover { border-color: var(--forest); }
 #budget-error { color: #873b31; }
+
+
+#food-memory-list .feature-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#food-feedback-actions { margin-top: 12px; }

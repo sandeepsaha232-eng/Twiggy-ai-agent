@@ -167,3 +167,14 @@ class GuardianAccept(Input):
 
 class ChatInput(Input):
     message: str = Field(min_length=1,max_length=3000)
+
+
+class FoodFeedback(Input):
+    kind: Literal["dish", "cuisine"]
+    value: str = Field(min_length=1, max_length=200)
+    sentiment: Literal["like", "dislike"]
+
+
+class FoodMemoryAccessRequest(Input):
+    team: str = Field(min_length=1, max_length=100)
+    days: int = Field(default=7, ge=1, le=30)

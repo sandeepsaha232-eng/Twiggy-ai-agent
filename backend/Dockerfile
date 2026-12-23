@@ -2,7 +2,9 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+ENV TWIGGY_EMBEDDING_CACHE=/opt/twiggy-models
 COPY app app
+RUN python -m app.food_memory --download-model
 COPY data data
 COPY web web
 RUN useradd --create-home twiggy && chown -R twiggy:twiggy /app
