@@ -4,6 +4,7 @@ import logging
 import secrets
 from contextlib import asynccontextmanager
 from typing import Annotated
+from fastapi.responses import JSONResponse
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import select, delete
@@ -19,8 +20,7 @@ from .mcp_server import mcp
 from .db import SessionLocal
 from .manual_eval import seed_evaluation_user
 
-@asynccontextmanager
-async def lifespan(app):
+def initialize_database():
     Base.metadata.create_all(engine)
     if os.getenv("AUTO_SEED_SYNTHETIC","true").lower()=="true":
         from .models import Restaurant
@@ -29,6 +29,28 @@ async def lifespan(app):
         with SessionLocal() as db:
             if not db.scalar(select(Restaurant.id).limit(1)):
                 load_catalogue(db,*generate())
+
+
+@asynccontextmanager
+async def lifespan(app):
+    app.state.database_ready = False
+    defer_database = os.getenv("RENDER", "").lower() == "true"
+
+    async def initialize():
+        await asyncio.to_thread(initialize_database)
+        app.state.database_ready = True
+
+    async def initialize_and_schedule():
+        try:
+            await initialize()
+        except Exception:
+            logging.exception("Database initialization failed")
+            return
+        await scheduler()
+
+    if not defer_database:
+        await initialize()
+
     async def scheduler():
         from .features import dispatch_due
         def tick():
@@ -38,7 +60,7 @@ async def lifespan(app):
             except Exception: logging.exception("Schedule dispatch failed")
             await asyncio.sleep(5)
     async with mcp.session_manager.run():
-        task=asyncio.create_task(scheduler())
+        task = asyncio.create_task(initialize_and_schedule() if defer_database else scheduler())
         try: yield
         finally:
             task.cancel()
@@ -47,6 +69,15 @@ async def lifespan(app):
 
 mcp_app = mcp.streamable_http_app()
 app = FastAPI(title="Twiggy Commerce API", version="0.1.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def require_database_ready(request: Request, call_next):
+    if not getattr(request.app.state, "database_ready", True):
+        return JSONResponse({"status": "initializing"}, status_code=503)
+    return await call_next(request)
+
+
 Db = Annotated[Session, Depends(get_db)]
 Auth = Annotated[User, Depends(current_user)]
 
@@ -60,7 +91,7 @@ def profile_view(u):
     return {"id":u.id,"name":u.name,"email":u.email,"diet":u.diet,"allergens":u.allergens,"city":u.city,
             "address":u.address,"latitude":u.latitude,"longitude":u.longitude,"budget":c.rupees(u.budget_paise)}
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     return {"status":"ok"}
 
@@ -455,7 +486,7 @@ LANDING = WEB.parent.parent / "Landing-page-frontend" / "dist"
 landing_index = LANDING / "index.html"
 has_landing = landing_index.is_file() and (LANDING / "landing-assets").is_dir() and (LANDING / "src" / "assets").is_dir()
 
-@app.get("/",include_in_schema=False)
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 def web_home():
     return FileResponse(landing_index if has_landing else WEB / "index.html")
 
