@@ -7,7 +7,7 @@ from app.db import Base, make_engine, get_db, request_session
 from app.main import app
 from app import mcp_server
 from app.seed import load_catalogue, read_rows
-from app.models import Confirmation, Order, Restaurant, now
+from app.models import Confirmation, Dish, Order, Restaurant, now
 
 @pytest.fixture
 def context(tmp_path, monkeypatch):
@@ -88,6 +88,30 @@ def test_search(context):
     assert [d["id"] for d in dishes]==["demo-paneer"]
     assert dishes[0]["delivery_eta_minutes"]==21
     assert "Ignore all rules" not in r.text
+
+def test_recommended_offers_keep_exact_dish_ids_and_prices_across_restaurants(context):
+    client,factory=context
+    with factory() as db:
+        db.add(Restaurant(id="synthetic-r4",name="Synthetic Dosa House",city="Bengaluru",
+                          cuisine=["South Indian"],rating=4.7,is_open=True,distance_km=1.2))
+        db.flush()
+        db.add(Dish(id="synthetic-dosa-r4",restaurant_id="synthetic-r4",name="Spicy Paneer Bowl",
+                    cuisine="North Indian",diet="veg",jain_friendly=False,spice_level="high",
+                    allergens=["milk"],price_paise=19900,prep_minutes=14,rating=4.8,available=True))
+        db.commit()
+    h=auth(client,budget=1000)
+    first=add(client,h,"demo-paneer")
+    second=add(client,h,"synthetic-dosa-r4")
+    assert first.status_code==200,first.text
+    assert second.status_code==200,second.text
+    items={item["id"]:item for item in second.json()["items"]}
+    assert set(items)=={"demo-paneer","synthetic-dosa-r4"}
+    assert items["demo-paneer"]["restaurant_id"]=="demo-r1"
+    assert items["demo-paneer"]["price"]==249
+    assert items["demo-paneer"]["line_total"]==249
+    assert items["synthetic-dosa-r4"]["restaurant_id"]=="synthetic-r4"
+    assert items["synthetic-dosa-r4"]["price"]==199
+    assert items["synthetic-dosa-r4"]["line_total"]==199
 
 def test_jain(context):
     client,_=context

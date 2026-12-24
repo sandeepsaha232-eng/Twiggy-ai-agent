@@ -89,10 +89,19 @@
 .restaurant-tiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .restaurant-tile { text-align: left; padding: 10px 14px; border-color: var(--line); background: var(--paper); color: var(--forest); }
 .restaurant-tile:hover { border-color: var(--sage); }
+.dish-recommendation-grid { margin: 0 0 16px; }
+.dish-recommendation-card { text-align: left; }
 #recommendation-dialog { width: min(560px, calc(100% - 24px)); overflow: hidden; }
 #recommendation-dialog[open] { display: flex; flex-direction: column; gap: 12px; }
+#recommendation-filter { display: flex; gap: 5px; color: var(--muted); font-size: 12px; }
+#recommendation-filter input { padding: 9px 11px; }
 #recommendation-rows { overflow-y: auto; min-height: 0; }
 .recommendation-row { display: grid; gap: 7px; padding: 12px 2px; border-bottom: 1px solid var(--line); }
+.recommendation-offer { display: flex; align-items: center; gap: 12px; }
+.recommendation-photo { flex: 0 0 112px; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--mint); }
+.recommendation-photo .food-photo { width: 112px; height: 76px; }
+.recommendation-offer-copy { display: grid; gap: 4px; min-width: 0; }
+.recommendation-offer-copy strong { color: var(--forest); }
 .recommendation-row .menu-select { flex-direction: row; align-items: center; gap: 9px; margin: 0; font-size: 14px; color: var(--ink); }
 .menu-select input { width: auto; }
 .menu-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -102,6 +111,8 @@
 .menu-status { margin: 0; font-size: 12px; }
 .menu-status.success { color: var(--green); }
 .menu-status.restriction { color: #a52d2d; }
+#photo-dialog { width: min(900px, calc(100% - 24px)); }
+#photo-dialog img { display: block; width: 100%; max-height: 75vh; object-fit: contain; border-radius: 12px; background: var(--mint); }
 #food-dialog { width: min(540px, calc(100% - 24px)); padding: clamp(15px, 4vw, 24px); }
 #food-dialog .dialog-head { gap: 12px; margin-bottom: 12px; }
 #food-dialog .food-photo { max-height: 240px; border-radius: 12px; }

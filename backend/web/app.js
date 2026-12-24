@@ -706,24 +706,43 @@ api = async function (path, method = "GET", data) {
 const menuQuantities = new Map();
 let openMenuDishes = [];
 const menuDialog = $("#recommendation-dialog");
+document.addEventListener("click", event => {
+  const close = event.target.closest("[data-close]");
+  if (close) document.getElementById(close.dataset.close)?.close();
+});
 
 function renderRestaurantTiles(dishes) {
   const groups = new Map();
   for (const dish of dishes) {
-    const key = dish.restaurant_id || dish.restaurant_name;
-    if (!key) continue;
+    const canonical = value => Array.isArray(value)
+      ? value.map(item => String(item).trim().toLowerCase()).filter(Boolean).sort()
+      : String(value ?? "").trim().toLowerCase();
+    // Keep distinct safety and preparation variants in separate cards.
+    const key = JSON.stringify([
+      canonical(dish.name), canonical(dish.cuisine), canonical(dish.diet), canonical(dish.spice_level),
+      canonical(dish.allergens), canonical(dish.trace_allergens), canonical(dish.ingredients),
+      canonical(dish.description), canonical(dish.course), canonical(dish.servings), Boolean(dish.jain_friendly),
+    ]);
     if (!groups.has(key)) groups.set(key, []);
     if (!groups.get(key).some(d => d.id === dish.id)) groups.get(key).push(dish);
   }
   const container = document.createElement("section");
-  container.className = "restaurant-tiles";
-  container.setAttribute("aria-label", "Recommended restaurant menus");
+  container.className = "food-grid chat-food-grid dish-recommendation-grid";
+  container.setAttribute("aria-label", "Recommended dishes");
   for (const group of groups.values()) {
-    const name = group[0].restaurant_name || "Restaurant";
-    const rating = group[0].restaurant_rating;
-    const tile = actionButton(name + (Number.isFinite(rating) && rating > 0 ? " · ★ " + rating : "") + " · " + group.length + (group.length === 1 ? " dish ›" : " dishes ›"),
-      () => openRecommendationMenu(name, group), "secondary restaurant-tile");
-    container.append(tile);
+    const dish = group[0];
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "food-card dish-recommendation-card";
+    card.setAttribute("aria-label", `${dish.name}, available at ${group.length} ${group.length === 1 ? "restaurant" : "restaurants"}`);
+    card.innerHTML = `<img class="food-photo" alt="" width="360" height="240" loading="lazy">
+      <span class="food-card-copy"><strong class="food-name">${esc(dish.name)}</strong>
+      <span class="food-meta">Available at ${group.length} ${group.length === 1 ? "restaurant" : "restaurants"}</span>
+      <span class="food-meta">${esc([dish.cuisine, dietLabels[dish.diet]].filter(Boolean).join(" · ") || "Details in availability")}</span>
+      <span class="food-card-footer"><b>View options</b><span>Choose a restaurant ↗</span></span></span>`;
+    showDishPhoto(card.querySelector("img"), dish);
+    card.onclick = () => openRecommendationMenu(dish.name, group);
+    container.append(card);
   }
   if (groups.size) $("#messages").append(container);
 }
@@ -731,16 +750,26 @@ function renderRestaurantTiles(dishes) {
 function openRecommendationMenu(name, dishes) {
   openMenuDishes = dishes;
   $("#recommendation-title").textContent = name;
+  $("#recommendation-filter").value = "";
   const rows = $("#recommendation-rows");
   rows.replaceChildren();
   for (const dish of dishes) {
     const row = document.createElement("div");
     row.className = "recommendation-row";
     row.dataset.dishId = dish.id;
-    row.innerHTML = `<label class="menu-select"><input type="checkbox" aria-label="Select ${esc(dish.name)}"><b>${esc(dish.name)}</b></label>
-      <span class="food-meta">${money(dish.price)}${foodRatings(dish) ? " · " + esc(foodRatings(dish)) : ""} · ${Number.isFinite(dish.delivery_eta_minutes) ? esc(dish.delivery_eta_minutes) + " min" : "ETA unavailable"}</span>
+    row.dataset.restaurantName = String(dish.restaurant_name || "").toLocaleLowerCase();
+    row.innerHTML = `<div class="recommendation-offer"><button type="button" class="recommendation-photo" aria-label="Enlarge ${esc(dish.name)} photo"><img class="food-photo" alt="" width="150" height="100"></button>
+      <div class="recommendation-offer-copy"><b>${esc(dish.restaurant_name || "Restaurant unavailable")}</b>
+      <span class="food-meta">${esc([dish.name, dish.cuisine, dietLabels[dish.diet]].filter(Boolean).join(" · "))}</span>
+      <span class="food-meta">${foodRatings(dish) ? esc(foodRatings(dish)) + " · " : ""}${Number.isFinite(dish.delivery_eta_minutes) ? esc(dish.delivery_eta_minutes) + " min estimated" : "ETA unavailable"}</span>
+      <span class="food-meta">${esc([dish.spice_level ? `Spice: ${dish.spice_level}` : "", Array.isArray(dish.allergens) ? `Allergens: ${dish.allergens.length ? dish.allergens.join(", ") : "none listed"}` : "Allergens unavailable", dish.trace_allergens?.length ? `May contain: ${dish.trace_allergens.join(", ")}` : ""].filter(Boolean).join(" · "))}</span>
+      <strong>${money(dish.price)}</strong></div></div>
+      <label class="menu-select"><input type="checkbox" aria-label="Select ${esc(dish.name)} from ${esc(dish.restaurant_name || "restaurant")}"> Add this offer to selected</label>
       <div class="menu-controls"><label>Qty <input type="number" min="1" max="99" step="1" aria-label="Quantity for ${esc(dish.name)}"></label></div>
       <p class="menu-status" role="status"></p>`;
+    const thumbnail = row.querySelector(".recommendation-photo img");
+    showDishPhoto(thumbnail, dish);
+    row.querySelector(".recommendation-photo").onclick = () => enlargeDishPhoto(thumbnail.currentSrc || thumbnail.src, dish.name);
     const check = row.querySelector("[type=checkbox]");
     const qty = row.querySelector("[type=number]");
     qty.value = menuQuantities.get(dish.id) || 1;
@@ -763,6 +792,25 @@ function openRecommendationMenu(name, dishes) {
   updateMenuSelection();
   menuDialog.showModal();
 }
+
+function enlargeDishPhoto(src, name) {
+  $("#photo-title").textContent = name;
+  const image = $("#enlarged-food-photo");
+  image.src = src;
+  image.alt = name + " food photo";
+  $("#photo-dialog").showModal();
+}
+
+$("#recommendation-filter").oninput = event => {
+  const query = event.target.value.trim().toLocaleLowerCase();
+  for (const row of $("#recommendation-rows").children) row.hidden = query && !row.dataset.restaurantName.includes(query);
+};
+$("#recommendation-dialog").addEventListener("click", event => {
+  if (event.target === menuDialog) menuDialog.close();
+});
+$("#photo-dialog").addEventListener("click", event => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+});
 
 function updateMenuSelection() {
   const button = $("#add-menu-selected");

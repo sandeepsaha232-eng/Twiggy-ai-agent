@@ -95,9 +95,14 @@
   </form>
 </dialog>
 <dialog id="recommendation-dialog" aria-labelledby="recommendation-title">
-  <div class="dialog-head"><h2 id="recommendation-title">Restaurant menu</h2><button class="icon-button" data-close="recommendation-dialog" aria-label="Close menu">×</button></div>
+  <div class="dialog-head"><h2 id="recommendation-title">Dish availability</h2><button type="button" class="icon-button" data-close="recommendation-dialog" aria-label="Close dish availability">×</button></div>
+  <label class="recommendation-filter">Filter restaurants<input id="recommendation-filter" type="search" placeholder="Restaurant name" autocomplete="off"></label>
   <div id="recommendation-rows"></div>
   <button type="button" class="primary wide" id="add-menu-selected" disabled>Add selected to cart</button>
+</dialog>
+<dialog id="photo-dialog" aria-label="Food photo">
+  <div class="dialog-head"><h2 id="photo-title">Food photo</h2><button type="button" class="icon-button" data-close="photo-dialog" aria-label="Close enlarged photo">×</button></div>
+  <img id="enlarged-food-photo" alt="" width="900" height="600">
 </dialog>
 <dialog id="food-dialog" aria-labelledby="food-title">
   <div class="dialog-head"><h2 id="food-title">Dish details</h2><button type="button" class="icon-button" data-close="food-dialog" aria-label="Close dish details">×</button></div>
