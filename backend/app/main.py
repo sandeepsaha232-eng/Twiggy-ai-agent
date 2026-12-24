@@ -4,22 +4,23 @@ import logging
 import secrets
 from contextlib import asynccontextmanager
 from typing import Annotated
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import select, delete
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from . import commerce as c, payments
 from .db import Base, engine, get_db, request_session
-from .models import User, Dish, CartItem, Order, SavedAddress, Token, now
-from .schemas import Profile, Signup, Login, BudgetUpdate, AddItem, SetQuantity, PlaceOrder, HighValueApproval, Diet, SavedAddressInput, TestPaymentCheckout
+from .models import User, Dish, CartItem, Order, SavedAddress, Token, FoodMemoryAccess, now
+from .schemas import Profile, Signup, Login, BudgetUpdate, AddItem, SetQuantity, PlaceOrder, HighValueApproval, Diet, SavedAddressInput, TestPaymentCheckout, FoodFeedback, FoodMemoryAccessRequest
+from . import food_memory
 from .security import current_user, issue_token, password_hash, verify_password, bearer, digest
 from .mcp_server import mcp
 from .db import SessionLocal
 from .manual_eval import seed_evaluation_user
 
-@asynccontextmanager
-async def lifespan(app):
+def initialize_database():
     Base.metadata.create_all(engine)
     if os.getenv("AUTO_SEED_SYNTHETIC","true").lower()=="true":
         from .models import Restaurant
@@ -28,6 +29,28 @@ async def lifespan(app):
         with SessionLocal() as db:
             if not db.scalar(select(Restaurant.id).limit(1)):
                 load_catalogue(db,*generate())
+
+
+@asynccontextmanager
+async def lifespan(app):
+    app.state.database_ready = False
+    defer_database = os.getenv("RENDER", "").lower() == "true"
+
+    async def initialize():
+        await asyncio.to_thread(initialize_database)
+        app.state.database_ready = True
+
+    async def initialize_and_schedule():
+        try:
+            await initialize()
+        except Exception:
+            logging.exception("Database initialization failed")
+            return
+        await scheduler()
+
+    if not defer_database:
+        await initialize()
+
     async def scheduler():
         from .features import dispatch_due
         def tick():
@@ -37,7 +60,7 @@ async def lifespan(app):
             except Exception: logging.exception("Schedule dispatch failed")
             await asyncio.sleep(5)
     async with mcp.session_manager.run():
-        task=asyncio.create_task(scheduler())
+        task = asyncio.create_task(initialize_and_schedule() if defer_database else scheduler())
         try: yield
         finally:
             task.cancel()
@@ -46,6 +69,15 @@ async def lifespan(app):
 
 mcp_app = mcp.streamable_http_app()
 app = FastAPI(title="Twiggy Commerce API", version="0.1.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def require_database_ready(request: Request, call_next):
+    if not getattr(request.app.state, "database_ready", True):
+        return JSONResponse({"status": "initializing"}, status_code=503)
+    return await call_next(request)
+
+
 Db = Annotated[Session, Depends(get_db)]
 Auth = Annotated[User, Depends(current_user)]
 
@@ -59,7 +91,7 @@ def profile_view(u):
     return {"id":u.id,"name":u.name,"email":u.email,"diet":u.diet,"allergens":u.allergens,"city":u.city,
             "address":u.address,"latitude":u.latitude,"longitude":u.longitude,"budget":c.rupees(u.budget_paise)}
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     return {"status":"ok"}
 
@@ -108,6 +140,80 @@ def eval_token(p: Profile, db: Db):
 @app.get("/api/profile")
 def get_profile(user: Auth):
     return profile_view(user)
+
+@app.get("/api/food-memory")
+def get_food_memory(db: Db, user: Auth, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return {"preferences": food_memory.list_preferences(db, user)}
+
+@app.post("/api/food-memory")
+def record_food_memory(p: FoodFeedback, db: Db, user: Auth, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    result = food_memory.save_preference(db, user, p.kind, p.value, p.sentiment)
+    db.commit()
+    return result
+
+@app.delete("/api/food-memory/{preference_id}", status_code=204)
+def remove_food_memory(preference_id: str, db: Db, user: Auth):
+    food_memory.delete_preference(db, user, preference_id)
+    db.commit()
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
+@app.get("/api/food-memory/search")
+def search_food_memory(db: Db, user: Auth, response: Response,
+                       q: str = Query(min_length=1, max_length=500),
+                       limit: int = Query(5, ge=1, le=50)):
+    response.headers["Cache-Control"] = "no-store"
+    return {"matches": food_memory.search_preferences(db, user, q, limit)}
+
+@app.get("/api/food-memory/export")
+def export_food_memory(db: Db, user: Auth):
+    import json
+    rows = food_memory.export_chunks(db, user)
+    body = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
+    return Response(body, media_type="application/x-ndjson", headers={
+        "Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="twiggy-food-memory.jsonl"'
+    })
+
+@app.post("/api/food-memory/access", status_code=201)
+def grant_food_memory_access(p: FoodMemoryAccessRequest, db: Db, user: Auth, response: Response):
+    secret = secrets.token_urlsafe(32)
+    access = FoodMemoryAccess(digest=digest(secret), user_id=user.id, team=p.team,
+                              expires_at=now() + p.days * 86400)
+    db.add(access)
+    db.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return {"id": access.id, "token": secret, "team": access.team, "expires_at": access.expires_at}
+
+@app.get("/api/food-memory/access")
+def list_food_memory_access(db: Db, user: Auth, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    rows = db.scalars(select(FoodMemoryAccess).where(FoodMemoryAccess.user_id == user.id)).all()
+    return {"access": [{"id": row.id, "team": row.team, "expires_at": row.expires_at} for row in rows]}
+
+@app.delete("/api/food-memory/access/{access_id}", status_code=204)
+def revoke_food_memory_access(access_id: str, db: Db, user: Auth):
+    db.execute(delete(FoodMemoryAccess).where(
+        FoodMemoryAccess.id == access_id, FoodMemoryAccess.user_id == user.id))
+    db.commit()
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
+@app.get("/api/integrations/food-memory")
+def integration_food_memory(db: Db, response: Response, credentials=Depends(bearer),
+                            q: str | None = Query(None, min_length=1, max_length=500),
+                            limit: int = Query(5, ge=1, le=50)):
+    access = db.scalar(select(FoodMemoryAccess).where(
+        FoodMemoryAccess.digest == digest(credentials.credentials))) if credentials else None
+    if not access or access.expires_at <= now():
+        raise HTTPException(401, "Valid read-only food-memory access required.",
+                            headers={"WWW-Authenticate": "Bearer"})
+    user = db.get(User, access.user_id)
+    if not user:
+        raise HTTPException(401, "Unknown user.")
+    response.headers["Cache-Control"] = "no-store"
+    results = (food_memory.search_preferences(db, user, q, limit) if q
+               else food_memory.list_preferences(db, user))
+    return {"subject_id": user.id, "preferences": results}
 
 @app.put("/api/profile")
 def update_profile(p: Profile, db: Db, user: Auth):
@@ -380,7 +486,7 @@ LANDING = WEB.parent.parent / "Landing-page-frontend" / "dist"
 landing_index = LANDING / "index.html"
 has_landing = landing_index.is_file() and (LANDING / "landing-assets").is_dir() and (LANDING / "src" / "assets").is_dir()
 
-@app.get("/",include_in_schema=False)
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 def web_home():
     return FileResponse(landing_index if has_landing else WEB / "index.html")
 

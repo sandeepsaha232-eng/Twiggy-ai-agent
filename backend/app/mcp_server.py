@@ -1,7 +1,7 @@
 """Official MCP SDK, Streamable HTTP, opaque per-user bearer tokens."""
 import os
 from contextlib import contextmanager
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from pydantic import BaseModel, Field, StrictBool
 from fastapi import HTTPException
 from sqlalchemy import select,delete
@@ -16,7 +16,7 @@ from .models import Token,User,Dish,CartItem,CartPolicy,Order,PaymentAttempt,now
 from .security import digest
 from .schemas import AddItem,CheckoutEdits,Diet,CartRules,DistinctMainsPlan,GroupNutritionPlan,IdempotencyKey,MealPlan,MealRanking
 from .meal_plans import distinct_mains,improve_coupon as improve_coupon_quote,plan_group_nutrition,plan_meal,split_cart
-from . import commerce as c,features as f,payments
+from . import commerce as c,features as f,payments,food_memory
 from .manual_eval import catalogue_sources, delivery_sources
 
 class Verifier(TokenVerifier):
@@ -226,6 +226,41 @@ def get_preferences()->dict[str,Any]:
     with authenticated() as (db,u):
         orders=db.scalars(select(Order).where(Order.user_id==u.id,Order.cancelled_at==None).order_by(Order.created_at.desc()).limit(5)).all()
         return {"diet":u.diet,"allergens":u.allergens,"budget":c.rupees(u.budget_paise),"city":u.city,"recent_dishes":[i["name"] for o in orders for i in o.items]}
+
+@mcp.tool()
+def list_food_preferences()->dict[str,Any]:
+    """Read this customer's explicitly saved food likes and dislikes."""
+    with authenticated() as (db, user):
+        return {"preferences": food_memory.list_preferences(db, user)}
+
+@mcp.tool()
+def search_food_preferences(query: Annotated[str, Field(min_length=1, max_length=500)],
+                            limit: Annotated[int, Field(ge=1, le=50)] = 5)->dict[str,Any]:
+    """Semantically retrieve this customer's explicitly saved food preferences."""
+    with authenticated() as (db, user):
+        return {"matches": food_memory.search_preferences(db, user, query, limit)}
+
+@mcp.tool()
+def save_food_preference(kind: Literal["dish", "cuisine", "auto"],
+                         value: Annotated[str, Field(min_length=1, max_length=200)],
+                         sentiment: Literal["like", "dislike"])->dict[str,Any]:
+    """Save a catalogue preference only when the customer explicitly asks or states it."""
+    with authenticated() as (db, user):
+        if kind == "auto":
+            found = []
+            for candidate in ("dish", "cuisine"):
+                try:
+                    food_memory.canonical_value(db, candidate, value)
+                    found.append(candidate)
+                except HTTPException as exc:
+                    if exc.status_code != 404:
+                        raise
+            if len(found) != 1:
+                raise HTTPException(422, "Specify a catalogue dish or cuisine.")
+            kind = found[0]
+        result = food_memory.save_preference(db, user, kind, value, sentiment)
+        db.commit()
+        return result
 
 @mcp.tool()
 def set_delivery_city(city: Annotated[str, Field(min_length=1, max_length=100)])->dict[str, str]:

@@ -13,6 +13,56 @@ def test_request_rules_and_coupon(context):
     assert r.json()["total"]==270
     assert place(client,h,preview(client,h)).json()["total"]==270
 
+def test_builtin_coupon_offers_apply_remove_and_checkout_quote(context):
+    client,_=context
+    h=auth(client,budget=1000,allergens=[])
+    initial=client.get("/api/value",headers=h)
+    assert initial.status_code==200,initial.text
+    assert {offer["code"] for offer in initial.json()["offers"]}=={"GENIE10","FEAST50"}
+    assert all(not offer["eligible"] for offer in initial.json()["offers"])
+
+    assert add(client,h,"demo-paneer").status_code==200
+    assert add(client,h,"demo-jain").status_code==200
+    quote=client.get("/api/value",headers=h).json()
+    offers={offer["code"]:offer for offer in quote["offers"]}
+    assert offers["GENIE10"]["eligible"] is True
+    assert offers["GENIE10"]["discount"]==39.9
+    assert offers["GENIE10"]["remaining_to_qualify"]==0
+    assert offers["FEAST50"]["eligible"] is False
+    assert offers["FEAST50"]["remaining_to_qualify"]==201
+
+    applied=client.put("/api/cart/coupon",headers=h,json={"code":"GENIE10"})
+    assert applied.status_code==200,applied.text
+    assert applied.json()["coupon"]=="GENIE10"
+    assert applied.json()["discount"]==39.9
+    expected_total=applied.json()["total"]
+    preview_response=client.post("/api/orders/preview",headers=h)
+    assert preview_response.status_code==200,preview_response.text
+    assert preview_response.json()["coupon"]=="GENIE10"
+    assert preview_response.json()["discount"]==39.9
+    assert preview_response.json()["total"]==expected_total
+
+    removed=client.put("/api/cart/coupon",headers=h,json={"code":None})
+    assert removed.status_code==200,removed.text
+    assert removed.json()["coupon"] is None
+    assert removed.json()["discount"]==0
+    assert removed.json()["total"]==expected_total+39.9
+
+def test_cancelled_order_is_terminal_and_still_reportable(context):
+    client,_=context
+    h=auth(client)
+    assert add(client,h).status_code==200
+    order=place(client,h,preview(client,h)).json()
+    cancelled=client.post(f"/api/orders/{order['id']}/cancel",headers=h)
+    assert cancelled.status_code==200,cancelled.text
+    assert cancelled.json()["status"]=="CANCELLED"
+    assert client.get("/api/orders",headers=h).json()["orders"][0]["status"]=="CANCELLED"
+    repeated=client.post(f"/api/orders/{order['id']}/cancel",headers=h)
+    assert repeated.status_code==200
+    assert repeated.json()["status"]=="CANCELLED"
+    issue=client.post(f"/api/guardian/{order['id']}/report",headers=h,json={"reason":"cancelled"})
+    assert issue.status_code==200,issue.text
+
 def test_calendar(context):
     client,factory=context
     h=auth(client)

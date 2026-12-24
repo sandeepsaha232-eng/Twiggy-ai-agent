@@ -8,6 +8,7 @@ import time
 from contextlib import asynccontextmanager
 from typing import Any
 import httpx
+from fastapi import HTTPException
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from .db import SessionLocal
@@ -15,6 +16,7 @@ from .commerce import ROOT_VEGETABLES
 from .mcp_server import CartResult, CheckoutStatus, ConfirmationStatus, ExtraResult, MenuResult, OrderResult, PreviewResult, RankedMeals, SearchResult
 from .models import ChatState,Token,User,now
 from .security import digest
+from . import food_memory
 
 
 class AgentError(Exception): pass
@@ -87,6 +89,82 @@ class Gateway:
         await self.emit({"type":"tool","name":name,"status":"done"})
         return value
 
+def load_food_context(user_id, query):
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        if not user:
+            return [], []
+        preferences = food_memory.list_preferences(db, user)
+        if not preferences:
+            return [], []
+        try:
+            matches = food_memory.search_preferences(db, user, query[:500], 5)
+        except HTTPException:
+            # An unavailable local model must not block ordering or erase saved preferences.
+            matches = []
+        return preferences, matches
+
+def personalize_choices(g, choices, promote=True):
+    preferences = getattr(g, "food_preferences", [])
+    if not preferences:
+        return choices, ""
+    scores = {row["id"]: row["score"] for row in getattr(g, "food_matches", [])}
+    by_key = {(row["kind"], row["value"].casefold()): row for row in preferences}
+    ranked = []
+    for dish in choices:
+        matches = [by_key.get(("dish", str(dish.get("name", "")).casefold())),
+                   by_key.get(("cuisine", str(dish.get("cuisine", "")).casefold()))]
+        matches = [row for row in matches if row]
+        if any(row["sentiment"] == "dislike" for row in matches):
+            continue
+        liked = next((row for row in matches if row["sentiment"] == "like"), None)
+        ranked.append((dish, liked))
+    if promote:
+        ranked.sort(key=lambda pair: (bool(pair[1]), scores.get(pair[1]["id"], 0) if pair[1] else 0), reverse=True)
+    note = ""
+    if ranked and ranked[0][1]:
+        note = f"I remembered you like {ranked[0][1]['value']}."
+    return [dish for dish, _ in ranked], note
+
+async def food_feedback(g, text, state):
+    match = re.fullmatch(
+        r"(?:please )?(?:remember (?:that )?)?i (like|love|dislike|hate|don't like|do not like) (.{1,200}?)\s*[.!]?",
+        text.strip().replace("’", "'"), re.I
+    )
+    if not match:
+        return None
+    discard_approval(state)
+    sentiment = "like" if match[1].casefold() in {"like", "love"} else "dislike"
+    value = match[2].strip()
+    try:
+        result = await g.call("save_food_preference", kind="auto", value=value, sentiment=sentiment)
+    except AgentError as exc:
+        if "model unavailable" in str(exc).lower():
+            return "Food memory is temporarily unavailable. Please try saving that preference again later.", None
+        return "I couldn’t save that preference. Please name a specific catalogue dish or cuisine.", None
+    return f"I’ll remember that you {'like' if sentiment == 'like' else 'dislike'} {result['value']}.", None
+
+async def favorite_suggestions(g, text):
+    preferences = getattr(g, "food_preferences", [])
+    likes = [row for row in preferences if row["sentiment"] == "like"]
+    if not likes:
+        return "I don’t have any saved favorites yet. Tell me a dish or cuisine you like and I can remember it.", None
+    rules = constraints(text.casefold())
+    options = {key: rules[key] for key in ("diet", "allergens", "max_eta", "exclude_ingredients") if key in rules}
+    if "max_total" in rules:
+        options["max_price"] = rules["max_total"]
+    choices = {}
+    for row in likes[:3]:
+        field = "query" if row["kind"] == "dish" else "cuisine"
+        result = await g.call("search_restaurants", **options, **{field: row["value"], "limit": 10})
+        for restaurant in result["restaurants"]:
+            for dish in restaurant["matching_dishes"]:
+                choices[dish["id"]] = {**dish, "restaurant_name": restaurant["name"]}
+    dishes, note = personalize_choices(g, list(choices.values()))
+    if not dishes:
+        return "I couldn’t find a saved favorite that fits your current requirements. What would you like to try?", None
+    return note or "Here are options from your saved favorites.", {"suggestions": dishes[:3], "memory_note": note}
+
 @asynccontextmanager
 async def connect(token,emit):
     url=os.getenv("GENIE_MCP_URL","http://127.0.0.1:8000/mcp")
@@ -149,9 +227,10 @@ ORDINAL = {"first": 0, "second": 1, "third": 2}
 def preview_text(p):
     rows=", ".join(f"{i['name']} × {i['quantity']}" for i in p["items"])
     address = f" Delivery to {p['delivery_address']}." if p.get("delivery_address") else ""
+    coupon = f" Coupon {p['coupon']} saves ₹{p['discount']:.2f}." if p.get("coupon") else ""
     if p.get("stripe_test_payment"):
-        return f"Cart preview: {rows}. Total ₹{p['total']:.2f}.{address} Reply yes to authorize a Stripe test payment. Any resulting order is synthetic."
-    return f"Cart preview: {rows}. Total ₹{p['total']:.2f}, estimated delivery {p['delivery_eta_minutes']} min.{address} Would you like me to place this order? Reply yes to confirm."
+        return f"Cart preview: {rows}. Total ₹{p['total']:.2f}.{coupon}{address} Reply yes to authorize a Stripe test payment. Any resulting order is synthetic."
+    return f"Cart preview: {rows}. Total ₹{p['total']:.2f}, estimated delivery {p['delivery_eta_minutes']} min.{coupon}{address} Would you like me to place this order? Reply yes to confirm."
 
 async def preview(g,state):
     p=await g.call("preview_order")
@@ -227,6 +306,11 @@ async def llm_plan(g,text,state):
     context = {"conversation": conversation_context(state), "preferences": {
         key: preferences.get(key) for key in ("diet", "allergens", "budget", "city")
     }}
+    if os.getenv("LLM_SHARE_FOOD_MEMORY", "false").lower() == "true":
+        context["explicit_food_preferences"] = [
+            {key: row[key] for key in ("kind", "value", "sentiment", "score")}
+            for row in getattr(g, "food_matches", [])
+        ]
     messages.insert(1, {"role": "user", "content": "Context data for this conversation: " + json.dumps(context, ensure_ascii=False)})
     sources = set()
     recommendations = []
@@ -241,8 +325,11 @@ async def llm_plan(g,text,state):
             if not msg.get("tool_calls"):
                 reply = msg.get("content") or "How can I help?"
                 if recommendations:
+                    recommendations, note = personalize_choices(g, recommendations)
+                    if not recommendations:
+                        return "The available options conflict with your saved dislikes. Would you like to change a preference?", None
                     state["suggested"] = recommendations
-                    return "Here are the dishes I found for you.", {"suggestions": recommendations}
+                    return note or "Here are the dishes I found for you.", {"suggestions": recommendations, "memory_note": note}
                 return reply, None
             for call in msg["tool_calls"]:
                 name=call["function"]["name"]
@@ -637,8 +724,12 @@ async def fallback(g,text,state):
     elif "quick" in lower:choices.sort(key=lambda d:d["delivery_eta_minutes"])
     else:choices.sort(key=lambda d:(-d["rating"],d["price"]))
     if searching:
+        choices, note = personalize_choices(g, choices, promote=not ("cheap" in lower or "quick" in lower))
+        if not choices:
+            return "The available options conflict with your saved dislikes. Would you like to change a preference?", None
         state["suggested"]=choices[:3]
-        return "Here are compatible options: "+"; ".join(f"{d['name']} ₹{d['price']:.0f}, {d['delivery_eta_minutes']} min" for d in choices[:3])+". Tell me which one to add.",{"suggestions":choices[:3]}
+        reply = "Here are compatible options: "+"; ".join(f"{d['name']} ₹{d['price']:.0f}, {d['delivery_eta_minutes']} min" for d in choices[:3])+". Tell me which one to add."
+        return (note + " " if note else "") + reply, {"suggestions": choices[:3], "memory_note": note}
     n=quantity(lower)
     cart = await g.call("add_to_cart",dish_id=choices[0]["id"],quantity=n)
     return f"Added {choices[0]['name']} × {n} to your cart. Your cart total is ₹{cart['total']:.2f}.", cart
@@ -740,6 +831,22 @@ async def process(g,text,state,persist=None):
     if lower == "forget conversation":
         state.clear()
         return "Conversation cleared. Your cart is still available.", None
+    if feedback := await food_feedback(g, text, state):
+        return feedback
+    if re.fullmatch(r"(?:what (?:are my (?:food )?favorites|do you (?:remember|know) about my (?:food )?preferences)|show my (?:food )?preferences)[?!.]?", lower):
+        rows = getattr(g, "food_preferences", [])
+        if not rows:
+            return "I haven’t saved any food preferences yet. You can tell me what you like or dislike.", None
+        return "Here’s what I remember. " + "; ".join(
+            f"you {'like' if row['sentiment'] == 'like' else 'dislike'} {row['value']}" for row in rows
+        ) + ".", None
+    if re.search(r"\b(?:my favou?rites|my favou?rite (?:food|dish|cuisine)|based on my (?:food )?preferences)\b", lower) and not MUTATION.search(lower):
+        discard_approval(state)
+        return await favorite_suggestions(g, text)
+    if (getattr(g, "food_preferences", []) and not MUTATION.search(lower)
+            and re.search(r"\b(?:what should i eat|surprise me|recommend something|suggest something)\b", lower)):
+        discard_approval(state)
+        return await favorite_suggestions(g, text)
     translation = re.fullmatch(r"\s*translate(?: and execute)?(?: (?:to|into) ([\w -]+))?\s*:\s*(.+)", text, re.I | re.S)
     if translation:
         discard_approval(state)
@@ -766,7 +873,10 @@ async def process(g,text,state,persist=None):
         return await review_checkout(g, state)
     pending=state.get("pending")
     offer = state.pop("pending_coupon", None)
-    if offer and lower in YES:
+    quoted_coupon = re.fullmatch(r"apply quoted coupon (.{1,30})", lower)
+    if quoted_coupon and (not offer or quoted_coupon[1] != offer["coupon"].casefold()):
+        return "That coupon quote is no longer available. Ask for a fresh offer.", None
+    if offer and (lower in YES or quoted_coupon):
         await g.call("apply_coupon_quote", code=offer["coupon"], cart_version=offer["version"],
                      total_paise=offer["total_paise"],
                      items=[{"dish_id": dish["id"], "quantity": dish["quantity"]} for dish in offer["additions"]])
@@ -840,6 +950,10 @@ async def process(g,text,state,persist=None):
             return f"Added {dish['name']} to your cart. Your cart total is ₹{cart['total']:.2f}.", cart
     state.pop("suggested",None)
     if os.getenv("LLM_API_KEY"):
+        if re.fullmatch(r"(?:show (?:me )?(?:coupons|coupon offers)|what coupons are available)", lower) or (
+            "maximum discount" in lower and "without increasing" in lower
+        ):
+            return await fallback(g, text, state)
         if re.match(r"^(?:please )?(?:add|remove|clear cart|empty cart|make that|double it)\b", lower):
             return await fallback(g, text, state)
         pref = constraints(lower)
@@ -859,6 +973,7 @@ async def run_turn(token, text, emit):
         g = reply = data = cart = None
         try:
             async with connect(token, emit) as g:
+                g.food_preferences, g.food_matches = await asyncio.to_thread(load_food_context, uid, text)
                 try:
                     reply, data = await process(g, text, state, lambda: save(uid, state))
                 except AgentError as exc:

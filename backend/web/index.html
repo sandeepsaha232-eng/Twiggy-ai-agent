@@ -23,6 +23,7 @@
     <button class="nav" data-pane="portions"><span>◉</span> Smart Portions</button>
     <button class="nav" data-pane="calendar"><span>▦</span> Genie Calendar</button>
     <button class="nav" data-pane="value"><span>◇</span> Value Engine</button>
+    <button class="nav" data-pane="food-memory"><span>♡</span> Food memory</button>
   </nav>
   <div class="side-bottom"><div class="connection"><i></i> MCP connected via server</div><button class="account" id="account"><span class="avatar">G</span><span><b id="account-name">Guest</b><small id="account-city">Sign in to personalize</small></span><span>›</span></button></div>
 </aside>
@@ -41,8 +42,23 @@
   <section id="portions" class="pane"><div class="section-head"><h2>Smart Portions</h2><p>Estimate the number of servings for a meal.</p></div><form id="portions-form" class="feature-form"><label>People<input name="people" type="number" min="1" max="100" value="2"></label><label>Servings per dish<input name="servings_per_item" type="number" min=".1" max="20" step=".1" value="1"></label><label>Appetite<select name="appetite"><option value="regular">Regular</option><option value="light">Light</option><option value="hearty">Hearty</option></select></label><button class="primary">Calculate</button></form><div id="portions-result" class="stack"></div></section>
   <section id="calendar" class="pane"><div class="section-head"><h2>Genie Calendar</h2><p>Schedule your reviewed cart and export it to your calendar.</p></div><form id="schedule-form" class="feature-form"><label>Delivery time<input name="date" type="datetime-local" required></label><button class="primary">Review scheduled order</button></form><div id="schedule-list" class="stack"></div></section>
   <section id="value" class="pane"><div class="section-head"><h2>Value Engine</h2><p>Compare demo coupons and affordable alternatives.</p></div><button class="primary" id="value-refresh">Compare offers</button><div id="value-list" class="stack"></div></section>
+  <section id="food-memory" class="pane">
+    <div class="section-head"><h2>Food memory</h2><p>Manage the dishes and cuisines Genie remembers for your suggestions.</p></div>
+    <form id="food-memory-form" class="feature-form">
+      <label>Type<select name="kind"><option value="dish">Dish</option><option value="cuisine">Cuisine</option></select></label>
+      <label>Catalogue name<input name="value" maxlength="200" required></label>
+      <label>Preference<select name="sentiment"><option value="like">Like</option><option value="dislike">Dislike</option></select></label>
+      <button class="primary" type="submit">Save preference</button>
+    </form>
+    <p id="food-memory-status" role="status"></p>
+    <div id="food-memory-list" class="stack"></div>
+  </section>
 </main>
-<aside class="cart-panel" id="cart-panel"><div class="cart-heading"><div><div class="eyebrow">YOUR SELECTION</div><h2>Live cart</h2></div><button class="icon-button" id="close-cart" aria-label="Close cart">×</button></div><div id="cart-items" class="cart-items"></div><div class="cart-footer"><div class="line"><span>Subtotal</span><b id="subtotal">₹0</b></div><div class="line"><span>Discount</span><b id="discount">₹0</b></div><div class="line total"><span>Total</span><b id="total">₹0</b></div><div class="budget"><div class="line"><span id="budget-text">Your budget</span><button type="button" class="text-button" data-edit-budget>Edit budget</button></div><div class="bar"><div id="budget-bar"></div></div></div><button id="review" class="primary wide" disabled>Review order →</button><button id="clear" class="text-button">Clear cart</button></div></aside>
+<aside class="cart-panel" id="cart-panel"><div class="cart-heading"><div><div class="eyebrow">YOUR SELECTION</div><h2>Live cart</h2></div><button class="icon-button" id="close-cart" aria-label="Close cart">×</button></div><div id="cart-items" class="cart-items"></div><div class="cart-footer"><form id="cart-coupon-form" class="cart-coupon">
+<label for="cart-coupon-code">Coupon code</label>
+<div class="coupon-entry"><input id="cart-coupon-code" name="code" maxlength="30" autocomplete="off" required><button type="submit" class="secondary">Apply coupon</button></div>
+</form><section class="cart-coupon-offers" aria-labelledby="cart-coupon-offers-title"><h3 id="cart-coupon-offers-title">Available demo coupons</h3><div id="cart-coupon-offers" aria-live="polite"><p class="muted">Sign in to check eligible offers.</p></div></section><div id="applied-coupon" class="line" hidden><span id="applied-coupon-label"></span><button id="remove-coupon" type="button" class="text-button">Remove</button></div>
+<p id="cart-coupon-status" role="status" aria-live="polite"></p><div class="line"><span>Subtotal</span><b id="subtotal">₹0</b></div><div class="line"><span>Savings</span><b id="discount">₹0</b></div><div class="line total"><span>Final total</span><b id="total">₹0</b></div><div class="budget"><div class="line"><span id="budget-text">Your budget</span><button type="button" class="text-button" data-edit-budget>Edit budget</button></div><div class="bar"><div id="budget-bar"></div></div></div><button id="review" class="primary wide" disabled>Review order →</button><button id="clear" class="text-button">Clear cart</button></div></aside>
 </div>
 <div id="toast" role="status"></div>
 <dialog id="auth-dialog"><form id="auth-form"><div class="dialog-head"><h2 id="auth-title">Welcome to Twiggy</h2><button type="button" class="icon-button" data-close="auth-dialog">×</button></div><p>Use a personal profile or try a fresh demo account.</p><label>Email<input name="email" type="email" placeholder="you@example.com"></label><label>Password<input name="password" type="password" minlength="8" placeholder="At least 8 characters"></label><div id="signup-fields"><label>Name<input name="name" placeholder="Your name"></label><label>Delivery address<input name="address" placeholder="Street, area"></label></div><div class="pair"><label>City<select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Kolkata</option><option>Chennai</option></select></label><label>Diet<select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select></label></div><label>Allergens (comma separated)<input name="allergens" placeholder="e.g. peanuts, milk"></label><label>Budget (₹)<input type="number" name="budget" min="1" value="500"></label><div class="pair"><button class="primary" name="mode" value="signup">Create account</button><button class="secondary" name="mode" value="login">Log in</button></div><button type="button" class="text-button wide" id="demo-login">Try demo account</button><button type="button" class="secondary wide" id="save-profile" hidden>Save profile changes</button><button type="button" class="text-button wide" id="logout" hidden>Log out</button></form></dialog>
@@ -79,13 +95,20 @@
   </form>
 </dialog>
 <dialog id="recommendation-dialog" aria-labelledby="recommendation-title">
-  <div class="dialog-head"><h2 id="recommendation-title">Restaurant menu</h2><button class="icon-button" data-close="recommendation-dialog" aria-label="Close menu">×</button></div>
+  <div class="dialog-head"><h2 id="recommendation-title">Dish availability</h2><button type="button" class="icon-button" data-close="recommendation-dialog" aria-label="Close dish availability">×</button></div>
+  <label class="recommendation-filter">Filter restaurants<input id="recommendation-filter" type="search" placeholder="Restaurant name" autocomplete="off"></label>
   <div id="recommendation-rows"></div>
   <button type="button" class="primary wide" id="add-menu-selected" disabled>Add selected to cart</button>
+</dialog>
+<dialog id="photo-dialog" aria-label="Food photo">
+  <div class="dialog-head"><h2 id="photo-title">Food photo</h2><button type="button" class="icon-button" data-close="photo-dialog" aria-label="Close enlarged photo">×</button></div>
+  <img id="enlarged-food-photo" alt="" width="900" height="600">
 </dialog>
 <dialog id="food-dialog" aria-labelledby="food-title">
   <div class="dialog-head"><h2 id="food-title">Dish details</h2><button type="button" class="icon-button" data-close="food-dialog" aria-label="Close dish details">×</button></div>
   <div id="food-detail"></div>
+  <div class="chat-actions" id="food-feedback-actions"></div>
+  <p id="food-feedback-status" role="status"></p>
   <form id="food-add-form">
     <label>Quantity<input type="number" name="quantity" min="1" max="99" step="1" value="1" required></label>
     <button type="submit" class="primary">Add to cart</button>
