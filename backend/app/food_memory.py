@@ -184,7 +184,13 @@ def search_preferences(db, user, query, limit=5):
     query_vector = embed(query)
     matches = [{**view(preference), "score": round(cosine(query_vector, chunk.vector), 4)}
                for preference, chunk in rows]
-    return sorted(matches, key=lambda row: (-row["score"], -row["updated_at"], row["id"]))[:limit]
+    # A query naming a saved dish or cuisine directly should surface that
+    # preference, even if a related entry has higher cosine similarity.
+    exact_query = query.strip().casefold()
+    return sorted(matches, key=lambda row: (
+        row["value"].casefold() != exact_query, -row["score"],
+        -row["updated_at"], row["id"],
+    ))[:limit]
 
 
 def export_chunks(db, user):

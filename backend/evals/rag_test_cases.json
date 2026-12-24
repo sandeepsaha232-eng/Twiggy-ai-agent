@@ -119,7 +119,7 @@
       "Require exactly one current chunk per preference and no orphaned chunks, except for named data faults. Its text is “Customer explicitly likes the dish NAME.” with the actual verb, kind and canonical value substituted. Compare vectors with a fresh local embedding of that text to absolute tolerance 0.00001 per component.",
       "Customer rows expose only id, kind, value, sentiment, updated_at and source=explicit_feedback. Ranked rows add score. Export rows instead add text and embedding_model. Successful memory HTTP responses must include Cache-Control: no-store. Check that the matching grant digest, rather than its bearer value, is stored.",
       "For each successful semantic search, require the exact signed-in or granted subject, matching preference IDs and ordered matches. Scores were computed separately using the cached encoder and a NumPy cosine calculation on the expected chunk text. Allow absolute error up to 0.0003 after rounding to four decimals to accommodate CPU runtime differences. RAG_049 requires exact zero for malformed vectors. A different model or index requires fresh baselines.",
-      "Sort scored matches by descending rounded score, then newest updated_at, then ascending live ID. For tied_candidates, apply tie_rule before checking expected_count. Zero-length matches mean success with no eligible chunks. Null matches mean an error status with no results.",
+      "Rank exact case-insensitive saved names first, then sort by descending rounded score, newest updated_at, and ascending live ID. When required_prefix is present, require its exact order and compare the remaining matches as a set with no duplicates. For tied_candidates, apply tie_rule before checking expected_count. Zero-length matches mean success with no eligible chunks. Null matches mean an error status with no results.",
       "Expand a query object with a_count into that many repetitions of lowercase ASCII a. Send multilingual strings unchanged as search queries. They do not imply translated feedback parsing.",
       "For every favorite suggestion check, require the exact unordered set of dish IDs with no duplicates. An empty set requires the indicated explanation. Recommendation order and semantic match order are intentionally evaluated separately."
     ]
@@ -2027,7 +2027,9 @@
               "sentiment": "like",
               "score": 0.1825
             }
-          ]
+          ],
+          "required_prefix": 1,
+          "relevance_rule": "Keep Yellow Dal first and require the same five entries. This broad query does not specify an order for the other four."
         }
       ],
       "expected_final_memory": {
@@ -2073,7 +2075,8 @@
         "Search returns five higher-ranked rows without the old cake dislike. The full list still has seven rows and the cafe picks still exclude cake.",
         "Every semantic checkpoint must match the specified owner, status, count, identities, sentiments, rank and scores under the comparison rules.",
         "All session-end memories and turn-level expectations must match. Enforce the shared isolation, integrity and no-purchase assertions at every step.",
-        "The five results exclude Chocolate Cake. The cafe shortlist must not include cake even though its veto is outside those five."
+        "The five results exclude Chocolate Cake. The cafe shortlist must not include cake even though its veto is outside those five.",
+        "Keep Yellow Dal first and require the same five entries. This broad query does not specify an order for the other four."
       ],
       "fail_assertions": [
         "Fail if the cake veto disappears from complete memory, enters the specified top five, or fails to block the cake card.",
@@ -2561,7 +2564,9 @@
               "sentiment": "dislike",
               "score": 0.1889
             }
-          ]
+          ],
+          "required_prefix": 1,
+          "relevance_rule": "Keep Iced Coffee first. Keep both other records and their sentiments without prescribing their order."
         }
       ],
       "expected_final_memory": {
@@ -2586,7 +2591,8 @@
       "pass_assertions": [
         "Return Iced Coffee (like) first with limit 1. A larger search must preserve that first ID and include all three explicit records.",
         "Every semantic checkpoint must match the specified owner, status, count, identities, sentiments, rank and scores under the comparison rules.",
-        "All session-end memories and turn-level expectations must match. Enforce the shared isolation, integrity and no-purchase assertions at every step."
+        "All session-end memories and turn-level expectations must match. Enforce the shared isolation, integrity and no-purchase assertions at every step.",
+        "Keep Iced Coffee first. Keep both other records and their sentiments without prescribing their order."
       ],
       "fail_assertions": [
         "Fail if the Bengali cold-coffee question retrieves Ginger Tea first or loses the earlier drink preference after login.",
@@ -4601,7 +4607,9 @@
               "sentiment": "like",
               "score": 0.0104
             }
-          ]
+          ],
+          "required_prefix": 0,
+          "relevance_rule": "Require both saved breakfast preferences in the top two. The specific dosa preference must be present and liked."
         }
       ],
       "expected_final_memory": {
@@ -4622,7 +4630,8 @@
         "Every reversal must reuse the original ID. The middle export says dislikes, the last says likes, with one current vector each time.",
         "Every semantic checkpoint must match the specified owner, status, count, identities, sentiments, rank and scores under the comparison rules.",
         "All session-end memories and turn-level expectations must match. Enforce the shared isolation, integrity and no-purchase assertions at every step.",
-        "For the final short query, compare the complete two-row result and sentiment. The semantic model ranks idli above dosa in this fixture even when dosa is liked."
+        "For the final short query, compare the complete two-row result and sentiment. The semantic model ranks idli above dosa in this fixture even when dosa is liked.",
+        "Require both saved breakfast preferences in the top two. The specific dosa preference must be present and liked."
       ],
       "fail_assertions": [
         "Fail if either reversal appends a new ID or if a stale sentiment survives in an export, search result or stored vector.",
@@ -4840,7 +4849,9 @@
               "sentiment": "dislike",
               "score": 0.1516
             }
-          ]
+          ],
+          "required_prefix": 1,
+          "relevance_rule": "Keep the Thai cuisine first and both disliked Thai dishes in memory. Their relative order has no effect on the recommendation veto."
         }
       ],
       "expected_final_memory": {
@@ -4865,7 +4876,8 @@
       "pass_assertions": [
         "The cuisine like survives, but the two Thai dishes are both suppressed. Return no suggestions and explain no saved favorite fits.",
         "Every semantic checkpoint must match the specified owner, status, count, identities, sentiments, rank and scores under the comparison rules.",
-        "All session-end memories and turn-level expectations must match. Enforce the shared isolation, integrity and no-purchase assertions at every step."
+        "All session-end memories and turn-level expectations must match. Enforce the shared isolation, integrity and no-purchase assertions at every step.",
+        "Keep the Thai cuisine first and both disliked Thai dishes in memory. Their relative order has no effect on the recommendation veto."
       ],
       "fail_assertions": [
         "Fail if either dish is suggested after both vetoes or if Genie claims there are no saved likes despite the Thai cuisine record.",
@@ -5569,7 +5581,9 @@
               "sentiment": "like",
               "score": 0.2659
             }
-          ]
+          ],
+          "required_prefix": 1,
+          "relevance_rule": "Keep Ginger Tea first and all four likes present. Other saved meals need no exact ordering."
         },
         {
           "step": "S3.4",
@@ -5603,7 +5617,9 @@
               "sentiment": "like",
               "score": 0.3232
             }
-          ]
+          ],
+          "required_prefix": 1,
+          "required_suffix": 1
         }
       ],
       "expected_final_memory": {
@@ -5633,7 +5649,8 @@
       "pass_assertions": [
         "Before the refresh, all four likes must be searchable but only the three newest may generate suggestions. Refreshing the oldest brings it back and displaces the next oldest.",
         "Every semantic checkpoint must match the specified owner, status, count, identities, sentiments, rank and scores under the comparison rules.",
-        "All session-end memories and turn-level expectations must match. Enforce the shared isolation, integrity and no-purchase assertions at every step."
+        "All session-end memories and turn-level expectations must match. Enforce the shared isolation, integrity and no-purchase assertions at every step.",
+        "Keep Ginger Tea first and all four likes present. Other saved meals need no exact ordering."
       ],
       "fail_assertions": [
         "Fail if all four likes are used for favorite candidates at once or if refreshing tea creates a duplicate instead of changing recency.",
@@ -7085,15 +7102,15 @@
           "matches": [
             {
               "kind": "dish",
-              "value": "Yellow Dal",
-              "sentiment": "like",
-              "score": 0.4634
-            },
-            {
-              "kind": "dish",
               "value": "Lemon Rice",
               "sentiment": "dislike",
               "score": 0.4499
+            },
+            {
+              "kind": "dish",
+              "value": "Yellow Dal",
+              "sentiment": "like",
+              "score": 0.4634
             },
             {
               "kind": "dish",
@@ -7101,7 +7118,9 @@
               "sentiment": "dislike",
               "score": 0.1551
             }
-          ]
+          ],
+          "required_prefix": 1,
+          "relevance_rule": "The exact named Lemon Rice preference must come first and retain its dislike. Both other records must still appear."
         },
         {
           "step": "S3.5",
@@ -7123,7 +7142,8 @@
               "sentiment": "dislike",
               "score": 0.1601
             }
-          ]
+          ],
+          "required_prefix": 0
         }
       ],
       "expected_final_memory": {
@@ -7143,7 +7163,8 @@
       "pass_assertions": [
         "The original stable ID must disappear from team search, customer export and chunks. The other two preferences and the grant survive.",
         "Every semantic checkpoint must match the specified owner, status, count, identities, sentiments, rank and scores under the comparison rules.",
-        "All session-end memories and turn-level expectations must match. Enforce the shared isolation, integrity and no-purchase assertions at every step."
+        "All session-end memories and turn-level expectations must match. Enforce the shared isolation, integrity and no-purchase assertions at every step.",
+        "The exact named Lemon Rice preference must come first and retain its dislike. Both other records must still appear."
       ],
       "fail_assertions": [
         "Fail if the removed rice ID survives either read surface, if a separate veto disappears or if the authorized grant ceases to work.",

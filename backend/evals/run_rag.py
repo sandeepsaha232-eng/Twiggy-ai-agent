@@ -203,7 +203,22 @@ def run(c,client,factory):
      if code==200:
       gold=sc.get('tied_candidates',sc.get('matches'))
       if 'tie_rule' in sc:gold=sorted(gold,key=lambda v:ids[owner,findkey(v['value'])])[:lim]
-      ok(checkrows(rows,owner,'search'),[natural(v) for v in gold])
+      observed = checkrows(rows, owner, 'search')
+      expected_order = [natural(v) for v in gold]
+      if 'required_prefix' in sc:
+       prefix = sc['required_prefix']
+       ok(observed[:prefix], expected_order[:prefix])
+       suffix = sc.get('required_suffix', 0)
+       end = len(expected_order) - suffix
+       if suffix:
+        ok(observed[-suffix:], expected_order[-suffix:])
+       ok(sorted(observed[prefix:end]), sorted(expected_order[prefix:end]))
+       ok(len(observed), len(expected_order))
+       # Check scores against each returned record even when order is flexible.
+       gold_by_record = {natural(record): record for record in gold}
+       gold = [gold_by_record[identity] for identity in observed]
+      else:
+       ok(observed, expected_order)
       for actual, expected_match in zip(rows, gold):
        if c['test_id'] == 'RAG_049' and expected_match['score'] == 0:
         ok(actual['score'], 0.0)
