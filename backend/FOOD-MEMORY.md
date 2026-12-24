@@ -45,3 +45,20 @@ The customer can list grants with `GET /api/food-memory/access` and revoke a gra
 ## Optional language-model context
 
 Local ranking works without an external language model. If an external model is configured, `LLM_SHARE_FOOD_MEMORY=true` additionally includes the top retrieved preference matches in its context. Enable this only after obtaining the appropriate customer consent for that provider. The default is false.
+
+## Cloudflare Workers AI provider
+
+Set `TWIGGY_EMBEDDING_PROVIDER=cloudflare` and supply
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as server-side secrets.
+For local Uvicorn startup, use `--env-file .env` from `backend/`.
+For Docker, use the build argument `TWIGGY_EMBEDDING_PROVIDER=cloudflare`
+to omit the local model download. Inject credentials only at runtime.
+
+Cloud mode sends canonical preference text and retrieval queries to Workers AI.
+It uses BGE-M3 vectors with the version `cloudflare:@cf/baai/bge-m3:v1`.
+Search only scores vectors from the active version. Existing preferences
+remain visible. Re-save a preference to replace its stored vector with the
+active provider's vector without changing its preference ID. This is an
+explicit operation and switching providers does not trigger a bulk migration.
+The default provider is local. A provider failure returns HTTP 503 and leaves
+the saved preference unchanged.

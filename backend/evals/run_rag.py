@@ -44,17 +44,51 @@ from test_adversarial_mcp import call_tool,result
 logging.disable(logging.CRITICAL)
 os.environ['TWIGGY_MANUAL_EVAL_CASE']=''
 assert not os.getenv('LLM_API_KEY') and os.getenv('DISABLE_ORDER_PLACEMENT')=='true'
-real=mem.embedding_model()
+from functools import lru_cache
+import numpy as np
+
+model_version = mem.embedding_version()
+cloud = model_version == mem.CLOUDFLARE_VERSION
+dimensions = 1024 if cloud else 384
+usage = Counter()
+upstream = mem.cloudflare_vector
+
+@lru_cache(maxsize=512)
+def cloud_vector(text):
+ usage["requests"] += 1
+ usage["input_utf8_bytes"] += len(text.encode())
+ try:
+  vector = upstream(text)
+ except Exception:
+  usage["failures"] += 1
+  raise
+ usage["successes"] += 1
+ return vector
+
+class CloudModel:
+ def embed(self, seq, **kwargs):
+  for text in seq:
+   yield cloud_vector(text)
+
+real = CloudModel() if cloud else mem.embedding_model()
 class Provider:
  mode='ok'
- def embed(self,seq):
+ def embed(self,seq,**kwargs):
   for t in seq:
    calls.append(t)
    if self.mode=='raise':raise ValueError()
    if self.mode=='nan':yield [float('nan')]
-   else: yield next(real.embed([t]))
+   else: yield next(real.embed([t], **kwargs))
 provider=Provider()
-mem.embedding_model=lambda:provider
+if cloud:
+ def simulated_cloud_vector(text):
+  vector = next(provider.embed([text]))
+  if not all(np.isfinite(vector)):
+   raise ValueError("Invalid synthetic embedding")
+  return vector
+ mem.cloudflare_vector = simulated_cloud_vector
+else:
+ mem.embedding_model=lambda:provider
 def conv(row):return ('+' if row['sentiment']=='like' else '-')+findkey(row['value'])
 def natural(row):return human(conv(row))
 def ok(a,b):
@@ -89,7 +123,7 @@ def run(c,client,factory):
    if typ=='export':fields.update(['text','embedding_model'])
    ok(set(row),fields);ok(row['id'],ref);ok(row['source'],'explicit_feedback');ok(row['kind'],kind(k));ok(row['sentiment'],pref(latest[owner][k])['sentiment'])
    if typ=='export':
-    ok(row['text'],txt(conv(row)));ok(row['embedding_model'],'fixture-old' if defects.get(k)=='old_model' else mem.MODEL)
+    ok(row['text'],txt(conv(row)));ok(row['embedding_model'],'fixture-old' if defects.get(k)=='old_model' else model_version)
   return [natural(z) for z in rows]
  def checkdb(changed=None):
   with factory() as db:
@@ -108,13 +142,13 @@ def run(c,client,factory):
     ok(ids[key],r.id)
     if defects.get(k)=='drop_chunk':assert r.id not in chunks;continue
     chunk=chunks.pop(r.id)
-    ok(chunk.text,txt(x));ok(chunk.model,'fixture-old' if defects.get(k)=='old_model' else mem.MODEL)
+    ok(chunk.text,txt(x));ok(chunk.model,'fixture-old' if defects.get(k)=='old_model' else model_version)
     val=chunk.vector
     if defects.get(k)=='short':ok(val,[1.,2.])
-    elif defects.get(k)=='zero':ok(val,[0.]*384)
+    elif defects.get(k)=='zero':ok(val,[0.]*dimensions)
     else:
-     if x not in vectors:vectors[x]=[float(v) for v in next(real.embed([txt(x)]))]
-     assert len(val)==384 and max(abs(a-b) for a,b in zip(vectors[x],val))<1e-5
+     if x not in vectors:vectors[x]=[float(v) for v in next(real.embed([txt(x)], batch_size=1))]
+     assert len(val)==dimensions and max(abs(a-b) for a,b in zip(vectors[x],val))<1e-5
    assert not chunks
  try:
   for s in c['sessions']:
@@ -173,6 +207,12 @@ def run(c,client,factory):
       for actual, expected_match in zip(rows, gold):
        if c['test_id'] == 'RAG_049' and expected_match['score'] == 0:
         ok(actual['score'], 0.0)
+       elif cloud:
+        query_vector = np.asarray(cloud_vector(q), dtype=float)
+        stored_vector = np.asarray(cloud_vector(txt(conv(expected_match))), dtype=float)
+        reference = float(np.dot(query_vector, stored_vector) /
+                          (np.linalg.norm(query_vector) * np.linalg.norm(stored_vector)))
+        ok(actual['score'], round(reference, 4))
        else:
         assert abs(actual['score'] - expected_match['score']) <= 0.000300001, (
          actual['score'], expected_match['score']
@@ -229,7 +269,7 @@ def run(c,client,factory):
         row=db.get(C,ids[who,t]);defects[t]=f
         if f=='old_model':row.model='fixture-old'
         elif f=='drop_chunk':db.delete(row)
-        elif f=='zero':row.vector=[0.]*384
+        elif f=='zero':row.vector=[0.]*dimensions
         elif f=='short':row.vector=[1.,2.]
         else:raise ValueError(f)
        db.commit()
@@ -271,4 +311,5 @@ with TestClient(app) as client:
    print(c['test_id'],results[c['test_id']],flush=True)
 
 print(Counter(results.values()))
+if cloud: print("Cloudflare usage", dict(usage))
 sys.exit(0 if results and all(result == 'pass' for result in results.values()) else 1)

@@ -8,8 +8,14 @@ RUN useradd --create-home twiggy \
     && chown twiggy:twiggy /app
 COPY app app
 USER twiggy
-RUN python -m app.food_memory --download-model \
-    && HF_HUB_OFFLINE=1 python -c 'from app.food_memory import embed; assert len(embed("food memory smoke check")) == 384'
+ARG TWIGGY_EMBEDDING_PROVIDER=local
+ENV TWIGGY_EMBEDDING_PROVIDER=${TWIGGY_EMBEDDING_PROVIDER}
+RUN case "$TWIGGY_EMBEDDING_PROVIDER" in \
+      local) python -m app.food_memory --download-model && \
+        HF_HUB_OFFLINE=1 python -c 'from app.food_memory import embed; assert len(embed("food memory smoke check")) == 384' ;; \
+      cloudflare) ;; \
+      *) exit 1 ;; \
+    esac
 COPY data data
 COPY web web
 EXPOSE 8000

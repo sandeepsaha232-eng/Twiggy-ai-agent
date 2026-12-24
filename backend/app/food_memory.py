@@ -4,14 +4,34 @@ import os
 import re
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 
+import httpx
 from fastapi import HTTPException
 from sqlalchemy import func, select
 
 from .models import Dish, FoodPreference, FoodPreferenceChunk, now
 
 MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+CLOUDFLARE_MODEL = "@cf/baai/bge-m3"
+CLOUDFLARE_VERSION = "cloudflare:@cf/baai/bge-m3:v1"
+
+
+def embedding_version():
+    provider = os.getenv("TWIGGY_EMBEDDING_PROVIDER", "local")
+    if provider == "cloudflare":
+        return CLOUDFLARE_VERSION
+    if provider != "local":
+        raise HTTPException(503, "Food-memory embedding provider is not configured.")
+    return MODEL
+
+
 DEFAULT_CACHE = Path.home() / ".cache" / "twiggy-genie" / "fastembed"
+
+
+# The lock covers the cold cache miss and inference. Concurrent callers fail
+# fast instead of accumulating in a queue while holding database sessions.
+_embedding_lock = Lock()
 
 
 @lru_cache(maxsize=1)
@@ -22,18 +42,58 @@ def embedding_model():
         model_name=MODEL,
         cache_dir=os.getenv("TWIGGY_EMBEDDING_CACHE", str(DEFAULT_CACHE)),
         local_files_only=True,
-        threads=2,
+        threads=1,
+        enable_cpu_mem_arena=False,
     )
 
 
+def cloudflare_vector(text):
+    account = os.getenv("CLOUDFLARE_ACCOUNT_ID", "")
+    token = os.getenv("CLOUDFLARE_API_TOKEN")
+    if not token or not re.fullmatch(r"[a-fA-F0-9]{32}", account):
+        raise ValueError("Cloudflare embedding credentials are missing or invalid.")
+    url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{CLOUDFLARE_MODEL}"
+    response = httpx.post(
+        url, headers={"Authorization": f"Bearer {token}"}, json={"text": [text]},
+        timeout=httpx.Timeout(10.0, connect=3.0),
+    )
+    response.raise_for_status()
+    body = response.json()
+    if body.get("success") is not True:
+        raise ValueError("Cloudflare rejected embedding request.")
+    result = body["result"]
+    if result.get("shape") != [1, 1024] or len(result["data"]) != 1:
+        raise ValueError("Unexpected Cloudflare embedding shape.")
+    vector = result["data"][0]
+    if not isinstance(vector, list) or len(vector) != 1024 or not all(
+        type(value) in (int, float) and math.isfinite(value) for value in vector
+    ):
+        raise ValueError("Invalid Cloudflare embedding vector.")
+    return vector
+
+
 def embed(text):
+    if embedding_version() == CLOUDFLARE_VERSION:
+        try:
+            return cloudflare_vector(text)
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
+            # Upstream errors may contain account identifiers or input text.
+            raise HTTPException(503, "Cloudflare food-memory model unavailable.") from None
+
+    if not _embedding_lock.acquire(blocking=False):
+        raise HTTPException(503, "Local food-memory model unavailable. Please retry shortly.")
     try:
-        vector = [float(value) for value in next(embedding_model().embed([text]))]
+        vector = [
+            float(value)
+            for value in next(embedding_model().embed([text], batch_size=1))
+        ]
         if not vector or not all(math.isfinite(value) for value in vector):
             raise ValueError("Invalid embedding")
         return vector
     except Exception as exc:
         raise HTTPException(503, "Local food-memory model unavailable. Check the model cache.") from exc
+    finally:
+        _embedding_lock.release()
 
 
 def canonical_value(db, kind, value):
@@ -86,7 +146,7 @@ def save_preference(db, user, kind, value, sentiment):
         chunk = FoodPreferenceChunk(preference_id=preference.id)
         db.add(chunk)
     chunk.text = text
-    chunk.model = MODEL
+    chunk.model = embedding_version()
     chunk.vector = vector
     db.flush()
     return view(preference)
@@ -118,7 +178,7 @@ def cosine(left, right):
 def search_preferences(db, user, query, limit=5):
     rows = db.execute(select(FoodPreference, FoodPreferenceChunk)
                       .join(FoodPreferenceChunk, FoodPreference.id == FoodPreferenceChunk.preference_id)
-                      .where(FoodPreference.user_id == user.id, FoodPreferenceChunk.model == MODEL)).all()
+                      .where(FoodPreference.user_id == user.id, FoodPreferenceChunk.model == embedding_version())).all()
     if not rows:
         return []
     query_vector = embed(query)
@@ -144,5 +204,5 @@ if __name__ == "__main__":
     parser.parse_args()
     from fastembed import TextEmbedding
 
-    TextEmbedding(model_name=MODEL, cache_dir=os.getenv("TWIGGY_EMBEDDING_CACHE", str(DEFAULT_CACHE)), threads=2)
+    TextEmbedding(model_name=MODEL, cache_dir=os.getenv("TWIGGY_EMBEDDING_CACHE", str(DEFAULT_CACHE)), threads=1, enable_cpu_mem_arena=False)
     print("Food-memory model is ready.")
