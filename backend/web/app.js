@@ -7,7 +7,7 @@ let recentRecommendations=[], recommendationGrid=null;
 const selectedRecommendations=new Set();
 function toast(msg){const el=$("#toast");el.textContent=msg;el.style.display="block";clearTimeout(el.timer);el.timer=setTimeout(()=>el.style.display="none",4000)}
 async function api(path,method="GET",data){const opts={method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})}};if(data!==undefined)opts.body=JSON.stringify(data);const r=await fetch(path,opts);if(!r.ok){let v;try{v=await r.json()}catch{v={detail:r.statusText}};throw Object.assign(Error(typeof v.detail==="string"?v.detail:v.detail?.message||JSON.stringify(v.detail)), {code:v.detail?.code})}return r.status===204?null:r.json()}
-function renderCart(v){cart=v;$("#applied-coupon").hidden=!v.coupon;$("#applied-coupon-label").textContent=v.coupon ? "Applied coupon: "+v.coupon : "";$("#edit-budget").textContent="Budget "+money(v.budget);$("#cart-count").textContent=v.items.reduce((n,x)=>n+x.quantity,0);$("#subtotal").textContent=money(v.subtotal??v.total);$("#discount").textContent="-"+money(v.discount);$("#total").textContent=money(v.total);$("#budget-text").textContent=money(v.total)+" of "+money(v.budget)+" budget";$("#budget-bar").style.width=Math.min(100,v.total/v.budget*100)+"%";$("#review").disabled=!v.items.length;$("#cart-items").innerHTML=v.items.length?v.items.map(x=>'<div class="cart-item"><span class="dish-icon">🍲</span><div><b>'+esc(x.name)+'</b><div class="muted">'+esc(x.restaurant_name)+'</div><div class="quantity"><button data-qty="'+esc(x.id)+'" data-version="'+v.version+'" data-n="'+(x.quantity-1)+'" aria-label="Decrease">−</button>'+x.quantity+'<button data-qty="'+esc(x.id)+'" data-version="'+v.version+'" data-n="'+(x.quantity+1)+'" aria-label="Increase">+</button><button class="remove-cart-item" data-qty="'+esc(x.id)+'" data-version="'+v.version+'" data-n="0" aria-label="Remove item">Remove</button></div></div><b>'+money(x.line_total)+'</b></div>').join(""):'<div class="empty-cart"><div class="empty-icon">♧</div><b>Nothing in your cart yet</b><p>Ask Genie or explore the menu to add something delicious.</p></div>'}
+function renderCart(v){cart=v;$("#applied-coupon").hidden=!v.coupon;$("#applied-coupon-label").textContent=v.coupon ? "Applied coupon: "+v.coupon : "";$("#edit-budget").textContent="Budget "+money(v.budget);$("#cart-count").textContent=v.items.reduce((n,x)=>n+x.quantity,0);$("#subtotal").textContent=money(v.subtotal??v.total);$("#discount").textContent="-"+money(v.discount);$("#total").textContent=money(v.total);$("#budget-text").textContent=money(v.total)+" of "+money(v.budget)+" budget";$("#budget-bar").style.width=Math.min(100,v.total/v.budget*100)+"%";$("#review").disabled=!v.items.length;$("#cart-items").innerHTML=v.items.length?v.items.map(x=>'<div class="cart-item"><span class="dish-icon">🍲</span><div><b>'+esc(x.name)+'</b><div class="muted">'+esc(x.restaurant_name)+'</div><div class="quantity"><button data-qty="'+esc(x.id)+'" data-version="'+v.version+'" data-n="'+(x.quantity-1)+'" aria-label="Decrease">−</button>'+x.quantity+'<button data-qty="'+esc(x.id)+'" data-version="'+v.version+'" data-n="'+(x.quantity+1)+'" aria-label="Increase">+</button><button class="remove-cart-item" data-qty="'+esc(x.id)+'" data-version="'+v.version+'" data-n="0" aria-label="Remove item">Remove</button></div></div><b>'+money(x.line_total)+'</b></div>').join(""):'<div class="empty-cart"><div class="empty-icon">♧</div><b>Nothing in your cart yet</b><p>Ask Genie or explore the menu to add something delicious.</p></div>';loadCartCouponOffers()}
 async function refresh(){if(!token)return;profile=await api("/api/profile");$("#account-name").textContent=profile.name;$("#account-city").textContent=profile.city;$("#logout").hidden=false;$("#save-profile").hidden=false;renderCart(await api("/api/cart"));if($("#food-memory").classList.contains("shown"))loadFoodMemory()}
 async function login(mode){const fd=new FormData($("#auth-form")),get=k=>fd.get(k);let body={diet:get("diet"),city:get("city"),budget:Number(get("budget")),allergens:String(get("allergens")||"").split(",").map(x=>x.trim()).filter(Boolean),address:get("address")||""};let path="/api/eval/token";if(mode==="signup"){path="/api/auth/signup";body={...body,name:get("name"),email:get("email"),password:get("password")}}else if(mode==="login"){path="/api/auth/login";body={email:get("email"),password:get("password")}}token=(await api(path,"POST",body)).token;sessionStorage.setItem("twiggyToken",token);$("#auth-dialog").close();await refresh();const fid=new URLSearchParams(location.search).get("feast");if(fid){show("feast");displayFeast(await api("/api/feast/"+encodeURIComponent(fid)+"/join","POST",{}))}toast("You're ready to order")}
 async function requireAuth(){if(!token){$("#auth-dialog").showModal();return false}return true}
@@ -184,6 +184,48 @@ function couponError(error) {
 }
 
 let couponBusy = false;
+let couponOffersRequest = 0;
+
+async function loadCartCouponOffers() {
+  const list = $("#cart-coupon-offers");
+  const request = ++couponOffersRequest;
+  if (!token) {
+    list.innerHTML = '<p class="muted">Sign in to check eligible offers.</p>';
+    return;
+  }
+  list.innerHTML = '<p class="muted">Checking current cart offers…</p>';
+  try {
+    const quote = await api("/api/value");
+    if (request !== couponOffersRequest) return;
+    list.replaceChildren();
+    for (const offer of quote.offers || []) {
+      const item = document.createElement("div");
+      item.className = "cart-coupon-offer" + (offer.eligible ? " eligible" : "");
+      const copy = document.createElement("div");
+      const title = document.createElement("b");
+      title.textContent = offer.code;
+      const detail = document.createElement("span");
+      detail.className = "muted";
+      detail.textContent = offer.eligible
+        ? "Save " + money(offer.discount) + " · total " + money(offer.total)
+        : "Spend " + money(offer.remaining_to_qualify) + " more to unlock (minimum " + money(offer.minimum_subtotal) + ")";
+      copy.append(title, detail);
+      item.append(copy);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = offer.eligible ? "primary" : "secondary";
+      button.textContent = offer.eligible ? "Apply" : "Not yet eligible";
+      button.disabled = !offer.eligible || offer.code === cart?.coupon;
+      button.setAttribute("aria-label", (offer.eligible ? "Apply " : "Not yet eligible for ") + offer.code);
+      button.onclick = () => changeCoupon(offer.code, button);
+      item.append(button);
+      list.append(item);
+    }
+    if (!list.children.length) list.innerHTML = '<p class="muted">No demo coupons are currently available.</p>';
+  } catch {
+    if (request === couponOffersRequest) list.innerHTML = '<p class="muted">Coupon offers are temporarily unavailable. You can still enter a code above.</p>';
+  }
+}
 
 async function changeCoupon(code, sourceButton, status = $("#cart-coupon-status")) {
   if (couponBusy || !await requireAuth()) return;
@@ -542,8 +584,20 @@ budgetForm.onsubmit = async event => {
   }
 };
 
-async function orders(){try{const r=await api("/api/orders");$("#order-list").innerHTML=r.orders.map(o=>'<article class="feature-card"><span class="status" data-status="'+esc(o.id)+'">'+esc(o.status)+'</span><h3>'+esc(o.items.map(i=>i.name+' × '+i.quantity).join(", "))+'</h3><p class="muted">'+esc(o.id)+'</p><b>'+money(o.total)+'</b><div><button class="secondary" data-track="'+esc(o.id)+'">Track live</button><button class="secondary" data-cancel="'+esc(o.id)+'">Cancel</button><button class="secondary" data-report="'+esc(o.id)+'">Report issue</button></div></article>').join("")||"<p>No orders yet.</p>"}catch(e){toast(e.message)}}
-let activeTracking=new Set();async function watchOrder(id){if(activeTracking.has(id))return;activeTracking.add(id);try{const r=await fetch("/api/orders/"+encodeURIComponent(id)+"/events",{headers:{Authorization:"Bearer "+token}});if(!r.ok)return;const rd=r.body.getReader();let b="";const dec=new TextDecoder();for(;;){const v=await rd.read();if(v.done)break;b+=dec.decode(v.value,{stream:true});let i;while((i=b.indexOf("\n\n"))>=0){const p=b.slice(0,i);b=b.slice(i+2);if(!p.startsWith("data: "))continue;const o=JSON.parse(p.slice(6));const el=$('[data-status="'+CSS.escape(id)+'"]');if(el)el.textContent=o.status;toast("Order "+id.slice(0,8)+": "+o.status.replaceAll("_"," "));if($("#chat").classList.contains("shown")&&o.status!=="PLACED")addMsg("assistant","Order update: "+o.status.replaceAll("_"," ").toLowerCase())}}}catch{}finally{activeTracking.delete(id)}}
+function orderStatusClass(status){
+  if(status==="CANCELLED")return "status-cancelled";
+  if(status==="DELIVERED")return "status-success";
+  return "status-pending";
+}
+function setOrderStatus(element,status){
+  if(!element)return;
+  element.textContent=status;
+  element.classList.remove("status-cancelled","status-success","status-pending");
+  element.classList.add(orderStatusClass(status));
+  if(status==="CANCELLED")element.closest(".feature-card")?.querySelectorAll("[data-track],[data-cancel]").forEach(button=>button.disabled=true);
+}
+async function orders(){try{const r=await api("/api/orders");$("#order-list").innerHTML=r.orders.map(o=>{const cancelled=o.status==="CANCELLED";return '<article class="feature-card"><span class="status '+orderStatusClass(o.status)+'" data-status="'+esc(o.id)+'">'+esc(o.status)+'</span><h3>'+esc(o.items.map(i=>i.name+' × '+i.quantity).join(", "))+'</h3><p class="muted">'+esc(o.id)+'</p><b>'+money(o.total)+'</b><div><button class="secondary" data-track="'+esc(o.id)+'" '+(cancelled?"disabled":"")+'>Track live</button><button class="secondary" data-cancel="'+esc(o.id)+'" '+(cancelled?"disabled":"")+'>Cancel</button><button class="secondary" data-report="'+esc(o.id)+'">Report issue</button></div></article>'}).join("")||"<p>No orders yet.</p>"}catch(e){toast(e.message)}}
+let activeTracking=new Set();async function watchOrder(id){if(activeTracking.has(id))return;activeTracking.add(id);try{const r=await fetch("/api/orders/"+encodeURIComponent(id)+"/events",{headers:{Authorization:"Bearer "+token}});if(!r.ok)return;const rd=r.body.getReader();let b="";const dec=new TextDecoder();for(;;){const v=await rd.read();if(v.done)break;b+=dec.decode(v.value,{stream:true});let i;while((i=b.indexOf("\n\n"))>=0){const p=b.slice(0,i);b=b.slice(i+2);if(!p.startsWith("data: "))continue;const o=JSON.parse(p.slice(6));const el=$('[data-status="'+CSS.escape(id)+'"]');setOrderStatus(el,o.status);toast("Order "+id.slice(0,8)+": "+o.status.replaceAll("_"," "));if($("#chat").classList.contains("shown")&&o.status!=="PLACED")addMsg("assistant","Order update: "+o.status.replaceAll("_"," ").toLowerCase())}}}catch{}finally{activeTracking.delete(id)}}
 async function review(at=null){if(!await requireAuth())return;try{confirmation=await api("/api/orders/preview","POST");scheduledAt=at;highStep=false;$("#confirm-content").innerHTML="<p>"+confirmation.items.map(x=>esc(x.name)+" × "+x.quantity).join("<br>")+"</p>"+(confirmation.coupon?"<p>Coupon: "+esc(confirmation.coupon)+" · Savings "+money(confirmation.discount)+"</p>":"")+"<p><b>Final total: "+money(confirmation.total)+"</b></p><p>"+(at?"Scheduled for "+esc(new Date(at*1000).toLocaleString()):"Estimated delivery: "+confirmation.delivery_eta_minutes+" minutes")+"</p>";if(confirmation.stripe_test_payment&&!at){$("#confirm-content").insertAdjacentHTML("beforeend",'<label>Stripe test card <select id="test-payment-card"><option value="success">Successful payment</option><option value="decline">Declined payment</option></select></label>');}$("#confirm-order").textContent=confirmation.stripe_test_payment&&!at?"Authorize test payment":"Confirm order";$("#confirm-dialog").showModal()}catch(e){toast(e.message)}}
 async function confirmOrder(){
   if(!confirmation)return;

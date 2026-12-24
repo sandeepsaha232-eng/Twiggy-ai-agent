@@ -38,9 +38,14 @@ def value_quote(db,user):
     snap=c.cart_snapshot(db,user)
     subtotal=c.paise(snap["subtotal"])
     full_total=c.paise(snap["total"])+c.paise(snap["discount"])
-    offers=[{"code":code,"discount":c.rupees(discount),"total":c.rupees(full_total-discount)}
-            for code, terms in c.coupon_catalogue(db).items()
-            for discount in [c.discount_for(subtotal,code,terms)]]
+    minimums={"GENIE10":30000,"FEAST50":60000}
+    offers=[]
+    for code, terms in c.coupon_catalogue(db).items():
+        minimum=terms.min_subtotal_paise if terms is not None else minimums.get(code,0)
+        discount=c.discount_for(subtotal,code,terms)
+        offers.append({"code":code,"discount":c.rupees(discount),"total":c.rupees(full_total-discount),
+                       "eligible":discount>0,"minimum_subtotal":c.rupees(minimum),
+                       "remaining_to_qualify":c.rupees(max(0,minimum-subtotal))})
     return {"subtotal":snap["subtotal"],"current_total":snap["total"],"delivery_fee":snap["delivery_fee"],
             "fee_note":"Quotes use configured synthetic charges and real platform fees are not available.",
             "offers":sorted(offers,key=lambda offer: (offer["total"],offer["code"])),

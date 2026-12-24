@@ -161,6 +161,17 @@
 .coupon-entry { display: flex; gap: 8px; }
 .coupon-entry input { min-width: 0; flex: 1; }
 .coupon-entry button { flex-shrink: 0; }
+.cart-coupon-offers { margin: 8px 0 12px; }
+.cart-coupon-offers h3 { margin: 0 0 7px; color: var(--ink); font-size: 12px; }
+#cart-coupon-offers { display: grid; gap: 7px; }
+.cart-coupon-offer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.cart-coupon-offer > div { display: grid; gap: 3px; min-width: 0; }
+.cart-coupon-offer .muted { font-size: 10px; }
+.cart-coupon-offer button { flex: 0 0 auto; padding: 7px 9px; font-size: 11px; }
+.cart-coupon-offer.eligible { border-color: var(--sage); background: var(--mint); }
 #applied-coupon[hidden] { display: none; }
 #cart-coupon-status { font-size: 0.85rem; }
 #cart-coupon-status:empty { display: none; }
+.status.status-cancelled { color: #a52d2d; background: #fff0ed; }
+.status.status-success { color: #276b3c; background: #e3f0e6; }
+.status.status-pending { color: #855500; background: #fff2cf; }
