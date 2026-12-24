@@ -114,7 +114,9 @@ async function send(text) {
         }
         const assistant = addMsg("assistant", "");
         if (dishes.length) {
-          renderReply(assistant, event.data?.memory_note || "Here are the dishes I found for you.", true);
+          renderReply(assistant, event.data?.distinct_count !== undefined
+            ? event.reply || reply
+            : event.data?.memory_note || "Here are the dishes I found for you.", true);
           renderRestaurantTiles(dishes);
         } else {
           renderReply(assistant, event.reply || reply, false);
@@ -769,13 +771,14 @@ function renderRestaurantTiles(dishes) {
   const groups = new Map();
   for (const dish of dishes) {
     const canonical = value => Array.isArray(value)
-      ? value.map(item => String(item).trim().toLowerCase()).filter(Boolean).sort()
+      ? value.map(item => String(item).trim().toLowerCase()).filter(Boolean).sort().join("\u001f")
       : String(value ?? "").trim().toLowerCase();
     // Keep distinct safety and preparation variants in separate cards.
     const key = JSON.stringify([
       canonical(dish.name), canonical(dish.cuisine), canonical(dish.diet), canonical(dish.spice_level),
       canonical(dish.allergens), canonical(dish.trace_allergens), canonical(dish.ingredients),
-      canonical(dish.description), canonical(dish.course), canonical(dish.servings), Boolean(dish.jain_friendly),
+      canonical(dish.description), canonical(dish.course), canonical(dish.servings), canonical(dish.variant),
+      canonical(dish.size), Boolean(dish.jain_friendly),
     ]);
     if (!groups.has(key)) groups.set(key, []);
     if (!groups.get(key).some(d => d.id === dish.id)) groups.get(key).push(dish);
