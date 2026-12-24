@@ -227,9 +227,10 @@ ORDINAL = {"first": 0, "second": 1, "third": 2}
 def preview_text(p):
     rows=", ".join(f"{i['name']} × {i['quantity']}" for i in p["items"])
     address = f" Delivery to {p['delivery_address']}." if p.get("delivery_address") else ""
+    coupon = f" Coupon {p['coupon']} saves ₹{p['discount']:.2f}." if p.get("coupon") else ""
     if p.get("stripe_test_payment"):
-        return f"Cart preview: {rows}. Total ₹{p['total']:.2f}.{address} Reply yes to authorize a Stripe test payment. Any resulting order is synthetic."
-    return f"Cart preview: {rows}. Total ₹{p['total']:.2f}, estimated delivery {p['delivery_eta_minutes']} min.{address} Would you like me to place this order? Reply yes to confirm."
+        return f"Cart preview: {rows}. Total ₹{p['total']:.2f}.{coupon}{address} Reply yes to authorize a Stripe test payment. Any resulting order is synthetic."
+    return f"Cart preview: {rows}. Total ₹{p['total']:.2f}, estimated delivery {p['delivery_eta_minutes']} min.{coupon}{address} Would you like me to place this order? Reply yes to confirm."
 
 async def preview(g,state):
     p=await g.call("preview_order")
@@ -872,7 +873,10 @@ async def process(g,text,state,persist=None):
         return await review_checkout(g, state)
     pending=state.get("pending")
     offer = state.pop("pending_coupon", None)
-    if offer and lower in YES:
+    quoted_coupon = re.fullmatch(r"apply quoted coupon (.{1,30})", lower)
+    if quoted_coupon and (not offer or quoted_coupon[1] != offer["coupon"].casefold()):
+        return "That coupon quote is no longer available. Ask for a fresh offer.", None
+    if offer and (lower in YES or quoted_coupon):
         await g.call("apply_coupon_quote", code=offer["coupon"], cart_version=offer["version"],
                      total_paise=offer["total_paise"],
                      items=[{"dish_id": dish["id"], "quantity": dish["quantity"]} for dish in offer["additions"]])
@@ -946,6 +950,10 @@ async def process(g,text,state,persist=None):
             return f"Added {dish['name']} to your cart. Your cart total is ₹{cart['total']:.2f}.", cart
     state.pop("suggested",None)
     if os.getenv("LLM_API_KEY"):
+        if re.fullmatch(r"(?:show (?:me )?(?:coupons|coupon offers)|what coupons are available)", lower) or (
+            "maximum discount" in lower and "without increasing" in lower
+        ):
+            return await fallback(g, text, state)
         if re.match(r"^(?:please )?(?:add|remove|clear cart|empty cart|make that|double it)\b", lower):
             return await fallback(g, text, state)
         pref = constraints(lower)
