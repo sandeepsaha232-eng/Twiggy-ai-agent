@@ -163,7 +163,10 @@ async def favorite_suggestions(g, text):
     dishes, note = personalize_choices(g, list(choices.values()))
     if not dishes:
         return "I couldn’t find a saved favorite that fits your current requirements. What would you like to try?", None
-    return note or "Here are options from your saved favorites.", {"suggestions": dishes[:3], "memory_note": note}
+    requested = recommendation_count(text)
+    return note or "Here are options from your saved favorites.", {
+        "suggestions": dishes if requested is not None else dishes[:3], "memory_note": note,
+    }
 
 @asynccontextmanager
 async def connect(token,emit):
@@ -176,10 +179,95 @@ async def connect(token,emit):
 
 NUMBERS={"one":1,"two":2,"three":3,"four":4,"five":5,"six":6}
 GROUP_COUNTS = NUMBERS | {"seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
+RECOMMENDATION_COUNTS = GROUP_COUNTS | {
+    "ek": 1, "एक": 1, "do": 2, "दो": 2, "teen": 3, "तीन": 3,
+    "char": 4, "chaar": 4, "चार": 4, "paanch": 5, "panch": 5, "पांच": 5,
+    "chhe": 6, "che": 6, "छह": 6,
+}
+RECOMMENDATION_COUNT_TOKEN = r"(?:\d{1,2}|" + "|".join(sorted(RECOMMENDATION_COUNTS, key=len, reverse=True)) + r")"
+RECOMMENDATION_COUNT = re.compile(
+    r"\b(?:only|just|sirf|bas|at most|no more than|top)\s+(?P<prefix>" + RECOMMENDATION_COUNT_TOKEN +
+    r")\s+(?:(?:distinct|unique|alag)\s+)?(?:foods?|dishes?|options?|recommendations?)\b|"
+    r"\b(?P<number>" + RECOMMENDATION_COUNT_TOKEN +
+    r")\s+(?:(?:distinct|unique|alag)\s+)?(?:foods?|dishes?|options?|recommendations?)"
+    r"(?:\s+(?:only|just|hi))?\b",
+    re.I,
+)
 COUNT_PATTERN = r"(\d+|" + "|".join(GROUP_COUNTS) + r")"
 
 def parse_count(word):
     return int(word) if word.isdigit() else GROUP_COUNTS[word]
+
+
+def recommendation_count(text):
+    # Count requests are read-only recommendations, never cart quantities.
+    if re.search(r"\b(?:add|order|buy|purchase|remove|cancel)\b", text, re.I):
+        return None
+    match = RECOMMENDATION_COUNT.search(text)
+    if not match:
+        return None
+    word = match.group("prefix") or match.group("number")
+    return int(word) if word.isdigit() else RECOMMENDATION_COUNTS[word.casefold()]
+
+
+def _recommendation_identity_value(value):
+    if value is None:
+        return ""
+    if isinstance(value, (list, tuple, set)):
+        return "\x1f".join(sorted(_recommendation_identity_value(item) for item in value))
+    return str(value).strip().casefold()
+
+
+def recommendation_identity(dish):
+    return (
+        _recommendation_identity_value(dish.get("name")),
+        _recommendation_identity_value(dish.get("cuisine")),
+        _recommendation_identity_value(dish.get("diet")),
+        _recommendation_identity_value(dish.get("spice_level")),
+        _recommendation_identity_value(dish.get("allergens")),
+        _recommendation_identity_value(dish.get("trace_allergens")),
+        _recommendation_identity_value(dish.get("ingredients")),
+        _recommendation_identity_value(dish.get("description")),
+        _recommendation_identity_value(dish.get("course")),
+        _recommendation_identity_value(dish.get("servings")),
+        _recommendation_identity_value(dish.get("variant")),
+        _recommendation_identity_value(dish.get("size")),
+        bool(dish.get("jain_friendly")),
+    )
+
+
+def group_recommendations(dishes):
+    groups = {}
+    for dish in dishes:
+        key = recommendation_identity(dish)
+        group = groups.setdefault(key, [])
+        if not any(existing.get("id") == dish.get("id") for existing in group):
+            group.append(dish)
+    return list(groups.values())
+
+
+def apply_recommendation_count(text, reply, data, state):
+    requested = recommendation_count(text)
+    suggestions = data.get("suggestions") if isinstance(data, dict) else None
+    if requested is None or not isinstance(suggestions, list):
+        return reply, data
+    groups = group_recommendations(suggestions)
+    selected = groups[:requested]
+    data["suggestions"] = [dish for group in selected for dish in group]
+    data["distinct_count"] = len(selected)
+    state["suggested"] = [group[0] for group in selected]
+    names = ", ".join(group[0]["name"] for group in selected)
+    count_label = "dish" if len(selected) == 1 else "dishes"
+    prefix = (str(data.get("memory_note", "")).strip() + " ") if data.get("memory_note") else ""
+    if len(selected) < requested:
+        summary = (f"I found only {len(selected)} distinct {count_label} matching your request out of "
+                   f"{requested} requested; the current catalogue and active filters leave no more.")
+    else:
+        summary = f"Here are {len(selected)} distinct dishes matching your request."
+    if names:
+        summary += " " + names + "."
+    summary += " Restaurant alternatives are inside each dish’s options."
+    return prefix + summary, data
 
 def quantity(text,default=1):
     match=re.search(r"\b(?:make it|quantity|make that|add|for)\s+(\d+|one|two|three|four|five|six)\b",text)
@@ -509,6 +597,7 @@ async def edit_checkout_turn(g, text, state):
 
 async def fallback(g,text,state):
     lower=text.casefold().strip()
+    requested_count = recommendation_count(lower)
     if re.search(r"\bweather\b", lower):
         return "I can help with your food search when you're ready to continue.", None
     if "coupon" in lower and ((";" in lower and "add " in lower) or ("change address to " in lower and "," in lower)):
@@ -681,8 +770,8 @@ async def fallback(g,text,state):
     spice="low" if re.search(r"\b(?:mild|not spicy|less spicy)\b",lower) else "high" if "spicy" in lower else None
     restaurant_list = bool(re.search(r"\b(?:show|find|suggest|recommend)\b.*\brestaurants\b", lower))
     resume = bool(re.fullmatch(r"(?:continue|resume)(?: (?:food|search|food search))?\.?", lower))
-    searching = not MUTATION.search(lower)
-    if not any((query, cuisine, spice, pref, restaurant_list, resume, city)) and not re.search(r"\b(?:cheap|quick|usual)\b",lower):
+    searching = not MUTATION.search(lower) or requested_count is not None
+    if not any((query, cuisine, spice, pref, restaurant_list, resume, city, requested_count is not None)) and not re.search(r"\b(?:cheap|quick|usual)\b",lower):
         return "What type of food would you like, and do you have a budget?",None
     if pref:
         await g.call("set_cart_constraints",**pref)
@@ -719,17 +808,25 @@ async def fallback(g,text,state):
         names = ", ".join(r["name"] for r in result["restaurants"])
         return f"Here are the restaurants: {names}. Which one would you like?", result
     choices=[d for r in result["restaurants"] for d in r["matching_dishes"]]
-    if not choices:return "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",None
+    if not choices:
+        if requested_count is not None:
+            return (f"I couldn't find any eligible dishes for your request; the current catalogue and active filters "
+                    f"have no matches (you asked for {requested_count})."),None
+        return "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",None
     if "cheap" in lower:choices.sort(key=lambda d:d["price"])
     elif "quick" in lower:choices.sort(key=lambda d:d["delivery_eta_minutes"])
     else:choices.sort(key=lambda d:(-d["rating"],d["price"]))
     if searching:
         choices, note = personalize_choices(g, choices, promote=not ("cheap" in lower or "quick" in lower))
         if not choices:
+            if requested_count is not None:
+                return (f"I couldn't find any distinct dishes that fit your saved preferences and active filters "
+                        f"(you asked for {requested_count})."), None
             return "The available options conflict with your saved dislikes. Would you like to change a preference?", None
-        state["suggested"]=choices[:3]
-        reply = "Here are compatible options: "+"; ".join(f"{d['name']} ₹{d['price']:.0f}, {d['delivery_eta_minutes']} min" for d in choices[:3])+". Tell me which one to add."
-        return (note + " " if note else "") + reply, {"suggestions": choices[:3], "memory_note": note}
+        visible_choices = choices if requested_count is not None else choices[:3]
+        state["suggested"]=visible_choices
+        reply = "Here are compatible options: "+"; ".join(f"{d['name']} ₹{d['price']:.0f}, {d['delivery_eta_minutes']} min" for d in visible_choices)+". Tell me which one to add."
+        return (note + " " if note else "") + reply, {"suggestions": visible_choices, "memory_note": note}
     n=quantity(lower)
     cart = await g.call("add_to_cart",dish_id=choices[0]["id"],quantity=n)
     return f"Added {choices[0]['name']} × {n} to your cart. Your cart total is ₹{cart['total']:.2f}.", cart
@@ -950,6 +1047,8 @@ async def process(g,text,state,persist=None):
             return f"Added {dish['name']} to your cart. Your cart total is ₹{cart['total']:.2f}.", cart
     state.pop("suggested",None)
     if os.getenv("LLM_API_KEY"):
+        if recommendation_count(lower) is not None:
+            return await fallback(g, text, state)
         if re.fullmatch(r"(?:show (?:me )?(?:coupons|coupon offers)|what coupons are available)", lower) or (
             "maximum discount" in lower and "without increasing" in lower
         ):
@@ -976,6 +1075,7 @@ async def run_turn(token, text, emit):
                 g.food_preferences, g.food_matches = await asyncio.to_thread(load_food_context, uid, text)
                 try:
                     reply, data = await process(g, text, state, lambda: save(uid, state))
+                    reply, data = apply_recommendation_count(text, reply, data, state)
                 except AgentError as exc:
                     state.pop("pending", None)
                     if not state.get("checkout_uncertain"):
