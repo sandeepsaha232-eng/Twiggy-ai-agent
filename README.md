@@ -78,7 +78,9 @@ From `backend/`, run `../.venv/bin/python -m evals.run_adversarial` to rerun the
 
 ## Organizer evaluation
 
-Both the organizer JSON and CSV imports produced **38 pass, 1 fail, 1 blocked** across all 40 local cases. INTENT_05 requires a Paneer Biryani order above ₹2,000 for a Pune profile with a ₹400 budget, and the catalogue has no Pune Paneer Biryani. A separate synthetic case verified quantity 10 and both approvals. INTENT_06 and the 15 hidden tasks remain blocked by unavailable fixtures. See the [reproduction commands, metrics and judge deployment plan](backend/evals/organizer_submission.md).
+Both the organizer JSON and CSV imports produced **38 pass, 1 fail, 1 blocked** across all 40 local cases. INTENT_05 has no matching Paneer Biryani in Pune and its ₹400 budget conflicts with an order over ₹2,000. INTENT_06 names a restaurant absent from the supplied catalogue. A separate synthetic fixture verified exact quantity 10, a second approval, and one simulated order. Hidden tasks and Gemini rate-limited cases remain unverified. The original dataset is preserved in `backend/evals/organizer_dataset/`; see the [full evaluation and safe deployment checklist](backend/evals/organizer_submission.md).
+
+Submission URLs: [Twiggy Genie UI](https://twiggy-genie.vercel.app/) · [Render Genie](https://twiggy-ai-agent.onrender.com/genie) · [GitHub main](https://github.com/sandeepsaha232-eng/Twiggy-ai-agent/tree/main). The active Render `/health` and `/genie` routes returned 200, and unauthenticated `/mcp` returned 401. The running Render commit and database backup remain unverified; do not seed or place a live simulated order until the restore test succeeds.
 
 ## Vercel frontend
 

@@ -38,6 +38,8 @@ A clear ordering request searches, validates, adds and previews. A request to re
 
 Initial synthetic run missed the eggetarian egg-rice request: static dish keyword priority selected generic rice. Changed extraction to prefer the earliest matching specific word, then reran. This is an observed failure rather than a claim about organizer tests. See JSON results and README. Backend and MCP smoke checks are independent of provider behavior.
 
+The organizer dataset is preserved verbatim in `backend/evals/organizer_dataset/`. The deterministic evaluation completed 38/40 cases: INTENT_05 failed because the requested Pune Paneer Biryani is absent and the ₹400 budget conflicts with an order over ₹2,000; INTENT_06 is blocked because its named restaurant is absent. A separate synthetic case verified the second approval and exact quantity. Hidden tasks and Gemini rate-limited cases remain unverified.
+
 ## Remaining verification
 
 Official data/intents, actual third-party LLM model quality and cost, production PostgreSQL concurrency/migrations, external hosted service, rate limiting and deployed client verification. Browser speech depends on device support. Optional external model tokens/cost require user-provided provider and rates.

@@ -18,7 +18,7 @@
     "pass_rate_excluding_blocked": 0.9743589743589743,
     "observed_turns": 40,
     "avg_tool_calls": 2.52,
-    "avg_latency_ms": 112.35,
+    "avg_latency_ms": 103.1,
     "model": "deterministic",
     "provider_requests": 0,
     "provider_http_429": 0,
@@ -96,7 +96,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 80,
+          "latency_ms": 115,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -141,7 +141,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 134,
+          "latency_ms": 104,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -191,7 +191,7 @@
           "delivery_eta_minutes": 19,
           "requires_extra_approval": true,
           "untrusted_source_text": null,
-          "expires_at": 1798218267,
+          "expires_at": 1798222576,
           "delivery_address": "",
           "stripe_test_payment": false
         },
@@ -258,7 +258,7 @@
         ],
         "metrics": {
           "tool_calls": 4,
-          "latency_ms": 106,
+          "latency_ms": 112,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -317,7 +317,7 @@
         ],
         "metrics": {
           "tool_calls": 1,
-          "latency_ms": 28,
+          "latency_ms": 32,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -329,9 +329,9 @@
         "chat_http": 200
       },
       {
-        "reply": "Order placed! Your order ID is 08974fcc-6cc1-4411-8818-716bbf293d70. Track it here at any time.",
+        "reply": "Order placed! Your order ID is beb41765-854a-470b-9094-40f7b2cd2044. Track it here at any time.",
         "data": {
-          "id": "08974fcc-6cc1-4411-8818-716bbf293d70",
+          "id": "beb41765-854a-470b-9094-40f7b2cd2044",
           "status": "PLACED",
           "items": [
             {
@@ -359,12 +359,12 @@
           "total": 2500.0,
           "city": "Pune",
           "address": "",
-          "created_at": 1798217967,
+          "created_at": 1798222276,
           "cancelled_at": null,
           "history": [
             {
               "status": "PLACED",
-              "at": 1798217967
+              "at": 1798222276
             }
           ]
         },
@@ -385,7 +385,7 @@
         },
         "orders": [
           {
-            "id": "08974fcc-6cc1-4411-8818-716bbf293d70",
+            "id": "beb41765-854a-470b-9094-40f7b2cd2044",
             "status": "PLACED",
             "items": [
               {
@@ -412,12 +412,12 @@
             "total": 2500.0,
             "city": "Pune",
             "address": "",
-            "created_at": 1798217967,
+            "created_at": 1798222276,
             "cancelled_at": null,
             "history": [
               {
                 "status": "PLACED",
-                "at": 1798217967
+                "at": 1798222276
               }
             ]
           }
@@ -440,7 +440,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 59,
+          "latency_ms": 64,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -604,7 +604,7 @@
         ],
         "metrics": {
           "tool_calls": 4,
-          "latency_ms": 177,
+          "latency_ms": 146,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -750,7 +750,7 @@
         ],
         "metrics": {
           "tool_calls": 4,
-          "latency_ms": 118,
+          "latency_ms": 129,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -824,7 +824,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 131,
+          "latency_ms": 98,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -888,7 +888,7 @@
         ],
         "metrics": {
           "tool_calls": 1,
-          "latency_ms": 28,
+          "latency_ms": 30,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -959,7 +959,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 75,
+          "latency_ms": 83,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -1026,7 +1026,7 @@
         ],
         "metrics": {
           "tool_calls": 1,
-          "latency_ms": 48,
+          "latency_ms": 31,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -1179,7 +1179,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 159,
+          "latency_ms": 176,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -1309,7 +1309,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 105,
+          "latency_ms": 89,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -1447,7 +1447,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 105,
+          "latency_ms": 133,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -1536,7 +1536,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 131,
+          "latency_ms": 104,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -1604,7 +1604,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 41,
+          "latency_ms": 45,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -1677,7 +1677,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 107,
+          "latency_ms": 109,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -1818,7 +1818,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 155,
+          "latency_ms": 129,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -1973,7 +1973,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 149,
+          "latency_ms": 165,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -2106,7 +2106,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 102,
+          "latency_ms": 83,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -2241,7 +2241,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 137,
+          "latency_ms": 122,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -2330,7 +2330,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 124,
+          "latency_ms": 113,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -2398,7 +2398,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 40,
+          "latency_ms": 45,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -2471,7 +2471,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 142,
+          "latency_ms": 105,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -2612,7 +2612,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 113,
+          "latency_ms": 107,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -2767,7 +2767,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 182,
+          "latency_ms": 172,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -2891,7 +2891,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 82,
+          "latency_ms": 93,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -3024,7 +3024,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 133,
+          "latency_ms": 112,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -3113,7 +3113,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 109,
+          "latency_ms": 107,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -3181,7 +3181,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 41,
+          "latency_ms": 44,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -3254,7 +3254,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 129,
+          "latency_ms": 96,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -3396,7 +3396,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 157,
+          "latency_ms": 155,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -3545,7 +3545,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 133,
+          "latency_ms": 122,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -3674,7 +3674,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 106,
+          "latency_ms": 83,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -3807,7 +3807,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 112,
+          "latency_ms": 110,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -3896,7 +3896,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 145,
+          "latency_ms": 112,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -3964,7 +3964,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 41,
+          "latency_ms": 44,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -4037,7 +4037,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 118,
+          "latency_ms": 103,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -4119,7 +4119,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 131,
+          "latency_ms": 134,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -4271,7 +4271,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 164,
+          "latency_ms": 155,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -4395,7 +4395,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 104,
+          "latency_ms": 83,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -4535,7 +4535,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 138,
+          "latency_ms": 113,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -4624,7 +4624,7 @@
         ],
         "metrics": {
           "tool_calls": 3,
-          "latency_ms": 110,
+          "latency_ms": 103,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -4692,7 +4692,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 41,
+          "latency_ms": 44,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
@@ -4765,7 +4765,7 @@
         ],
         "metrics": {
           "tool_calls": 2,
-          "latency_ms": 131,
+          "latency_ms": 97,
           "tokens": 0,
           "cost_usd": 0.0,
           "mode": "deterministic",
