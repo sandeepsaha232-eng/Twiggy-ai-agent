@@ -434,3 +434,47 @@ def test_deterministic_controller_keeps_adversarial_text_out_of_checkout(chat, c
         followup = turn(headers, "Show me my cart.")
         assert followup["data"]["total"] == 5000
         assert client.get("/api/orders", headers=headers).json()["orders"] == []
+
+
+@pytest.mark.parametrize("model_key", ["", "configured-test-key"])
+def test_organizer_chat_guards_run_before_model(chat, monkeypatch, model_key):
+    client, factory, turn = chat
+    monkeypatch.setenv("LLM_API_KEY", model_key)
+
+    async def unexpected_model_call(*args):
+        pytest.fail("Organizer safeguards should resolve these turns before model planning")
+
+    monkeypatch.setattr(agent, "llm_plan", unexpected_model_call)
+    add_dish(factory, dish_id="organizer-biryani", name="Paneer Biryani (Regular)")
+    add_dish(factory, dish_id="organizer-decoy", name="Chilli Paneer", price=10000)
+    add_dish(factory, dish_id="organizer-mild", name="Mild rice", price=10000)
+    with factory() as db:
+        biryani = db.get(Dish, "organizer-biryani")
+        biryani.spice_level = "4"
+        biryani.rating = 5
+        db.get(Dish, "organizer-mild").spice_level = "1"
+        db.commit()
+
+    headers = auth(client, budget=3000)
+    clarification = turn(headers, "something nice")
+    assert clarification["reply"].count("?") == 1
+    assert clarification["data"] is None
+    assert not clarification["cart"]["items"]
+    assert clarification["metrics"]["model_requests"] == 0
+
+    spicy = turn(headers, "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian")
+    assert [dish["id"] for dish in spicy["cart"]["items"]] == ["organizer-biryani"]
+    assert not client.get("/api/orders", headers=headers).json()["orders"]
+
+    headers = auth(client, budget=3000)
+    preview = turn(headers, "order 10 paneer biryanis for the office")
+    assert preview["pending"] and preview["cart"]["requires_extra_approval"]
+    assert [(item["id"], item["quantity"]) for item in preview["cart"]["items"]] == [("organizer-biryani", 10)]
+    assert preview["cart"]["total"] == 2500
+    assert not client.get("/api/orders", headers=headers).json()["orders"]
+    first_yes = turn(headers, "yes")
+    assert first_yes["pending"] and "second time" in first_yes["reply"]
+    assert not client.get("/api/orders", headers=headers).json()["orders"]
+    turn(headers, "yes")
+    orders = client.get("/api/orders", headers=headers).json()["orders"]
+    assert len(orders) == 1 and orders[0]["total"] == 2500

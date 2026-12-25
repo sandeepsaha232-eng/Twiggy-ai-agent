@@ -51,6 +51,16 @@ class Restaurant(Base):
     longitude: Mapped[float | None] = mapped_column(Float)
     distance_km: Mapped[float | None] = mapped_column(Float)
 
+    schedule: Mapped["RestaurantSchedule | None"] = relationship(lazy="joined")
+
+
+class RestaurantSchedule(Base):
+    __tablename__ = "restaurant_schedules"
+    restaurant_id: Mapped[str] = mapped_column(ForeignKey("restaurants.id", ondelete="CASCADE"), primary_key=True)
+    open_hours: Mapped[str | None] = mapped_column(String(11))
+    price_band: Mapped[int | None] = mapped_column(Integer)
+
+
 class Dish(Base):
     __tablename__ = "dishes"
     id: Mapped[str] = mapped_column(String(100), primary_key=True)

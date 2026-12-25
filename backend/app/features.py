@@ -275,7 +275,7 @@ def optimize_feast(db,user,fid):
     stock = {row.dish_id: row.remaining for row in db.scalars(select(DishStock))}
     charges = {row.restaurant_id: row for row in db.scalars(select(RestaurantCharges))}
     for r,d in db.execute(select(Restaurant,Dish).join(Dish,Dish.restaurant_id==Restaurant.id).order_by(Dish.id)):
-        if r.city.casefold()!=f.city.casefold() or not r.is_open or not d.available:
+        if r.city.casefold()!=f.city.casefold() or not c.restaurant_is_open(r) or not d.available:
             continue
         if stock.get(d.id, 1) < 1 or d.price_paise > f.budget_paise:
             continue

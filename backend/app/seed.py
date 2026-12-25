@@ -6,8 +6,8 @@ from pathlib import Path
 from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
 from .db import Base, engine, SessionLocal
-from .models import Restaurant, RestaurantCharges, Dish, DishIngredients, DishNutrition, DishStock
-from .commerce import paise
+from .models import Restaurant, RestaurantCharges, Dish, DishIngredients, DishNutrition, DishStock, RestaurantSchedule
+from .commerce import OPEN_HOURS_PATTERN, paise
 from .schemas import Diet
 
 class RestaurantInput(BaseModel):
@@ -19,6 +19,8 @@ class RestaurantInput(BaseModel):
     description: str = ""
     rating: float = Field(ge=0,le=5)
     is_open: bool
+    open_hours: str | None = Field(default=None, pattern=OPEN_HOURS_PATTERN)
+    price_band: int | None = Field(default=None, ge=1, le=4)
     latitude: float | None = Field(default=None,ge=-90,le=90)
     longitude: float | None = Field(default=None,ge=-180,le=180)
     distance_km: float | None = Field(default=None,ge=0)
@@ -66,7 +68,7 @@ def read_rows(path):
 def normalize_row(row, restaurant):
     row=dict(row)
     aliases={"restaurant_id":"id","cuisines":"cuisine","open":"is_open","lat":"latitude","lng":"longitude","lon":"longitude"} if restaurant else {
-        "dish_id":"id","menu_item_id":"id","prep_time":"prep_minutes","prep_time_minutes":"prep_minutes","is_jain":"jain_friendly","is_available":"available","diet_type":"diet"}
+        "dish_id":"id","menu_item_id":"id","prep_time":"prep_minutes","prep_time_minutes":"prep_minutes","is_jain":"jain_friendly","is_available":"available","diet_type":"diet","veg_type":"diet"}
     for old,new in aliases.items():
         if old in row and new not in row:
             row[new]=row[old]
@@ -78,6 +80,18 @@ def normalize_row(row, restaurant):
         row["diet"]="veg" if is_veg else "nonveg"
     if not restaurant and "diet" in row:
         row["diet"]={"vegetarian":"veg","non-veg":"nonveg","non vegetarian":"nonveg","non-vegetarian":"nonveg","egg":"eggetarian"}.get(str(row["diet"]).casefold(),str(row["diet"]).casefold())
+    if not restaurant:
+        spice = row.get("spice_level")
+        if type(spice) is int:
+            if not 0 <= spice <= 5:
+                raise ValueError("Numeric spice_level must be between 0 and 5")
+            row["spice_level"] = str(spice)
+        elif (isinstance(spice, str) and spice.strip().lstrip("+-").isdecimal()
+              and spice.strip() not in {"0", "1", "2", "3", "4", "5"}):
+            raise ValueError("Numeric spice_level must be between 0 and 5")
+        # The organizer's empty CSV allergen cell encodes the JSON empty list.
+        if "veg_type" in row and row.get("allergens") == "":
+            row["allergens"] = []
     for key in ("cuisine",) if restaurant else ("allergens", "ingredients", "trace_allergens"):
         if isinstance(row.get(key),str):
             raw=row[key].strip()
@@ -86,8 +100,8 @@ def normalize_row(row, restaurant):
             elif raw.startswith("["):
                 row[key]=json.loads(raw)
             else:
-                row[key]=[x.strip() for x in raw.replace("|",",").split(",") if x.strip()]
-    for key in ("latitude","longitude","distance_km"):
+                row[key]=[x.strip() for x in raw.replace("|",",").replace(";",",").split(",") if x.strip()]
+    for key in ("latitude","longitude","distance_km","open_hours","price_band"):
         if row.get(key)=="":
             row[key]=None
     return row
@@ -102,7 +116,14 @@ def load_catalogue(db, restaurants, dishes):
         delivery = values.pop("delivery_fee")
         packaging = values.pop("packaging_per_item")
         tax = values.pop("tax_basis_points")
+        hours = values.pop("open_hours")
+        band = values.pop("price_band")
         db.merge(Restaurant(**values))
+        if hours is not None or band is not None:
+            db.flush()
+            db.merge(RestaurantSchedule(restaurant_id=r.id, open_hours=hours, price_band=band))
+        elif (schedule := db.get(RestaurantSchedule, r.id)) is not None:
+            db.delete(schedule)
         if any(value is not None for value in (delivery, packaging, tax)):
             db.flush()
             db.merge(RestaurantCharges(restaurant_id=r.id, delivery_paise=paise(delivery or 0),

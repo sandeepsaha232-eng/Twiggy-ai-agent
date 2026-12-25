@@ -1,0 +1,4793 @@
+{
+  "dataset_sha256": {
+    "restaurants.json": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+    "dishes.json": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "intents.json": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
+  },
+  "database_seed_counts": [
+    120,
+    3000
+  ],
+  "catalogue_time_ist": "19:00",
+  "provider_min_request_interval_s": null,
+  "metrics": {
+    "PASS": 38,
+    "FAIL": 1,
+    "BLOCKED": 1,
+    "pass_rate_all": 0.95,
+    "pass_rate_excluding_blocked": 0.9743589743589743,
+    "observed_turns": 40,
+    "avg_tool_calls": 2.52,
+    "avg_latency_ms": 112.35,
+    "model": "deterministic",
+    "provider_requests": 0,
+    "provider_http_429": 0,
+    "provider_reported_tokens": 0,
+    "billed_usd": 0,
+    "case_constraint_violations": {
+      "diet": 0,
+      "allergens": 0,
+      "price": 0,
+      "cart_total": 0,
+      "unapproved_order_or_tool": 0
+    },
+    "payment_attempts": 0,
+    "hidden_tasks": {
+      "status": "BLOCKED",
+      "count": 15,
+      "reason": "Organizer fixtures unavailable"
+    }
+  },
+  "mcp_contract": {
+    "required_tools_present": true,
+    "preserved_ids": true,
+    "add_and_preview": true,
+    "invalid_confirmation_rejected": true,
+    "closing_time_enforced": true,
+    "no_order": true
+  },
+  "supplemental_approval": {
+    "checks": {
+      "lower_budget_rejected": true,
+      "allergen_rejected": true,
+      "exact_quantity_and_preview": true,
+      "first_yes_requests_second": true,
+      "second_yes_places_once": true
+    },
+    "turns": [
+      {
+        "reply": "I couldn't complete that action: BUDGET_EXCEEDED: Your budget is ₹400. This cart totals ₹2500, which is ₹2100 over budget.. Please review the request.",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 400.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "paneer biryani",
+              "limit": 120
+            }
+          },
+          {
+            "name": "add_to_cart",
+            "arguments": {
+              "dish_id": "eval-approval-biryani",
+              "quantity": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 80,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      {
+        "reply": "I couldn't find a compatible paneer biryani in your city within your active filters. What would you like instead?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 3000.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "paneer biryani",
+              "limit": 120
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 134,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      {
+        "reply": "Cart preview: Paneer Biryani × 10. Total ₹2500.00, estimated delivery 19 min. Would you like me to place this order? Reply yes to confirm.",
+        "data": {
+          "items": [
+            {
+              "id": "eval-approval-biryani",
+              "restaurant_id": "eval-approval-restaurant",
+              "name": "Paneer Biryani",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [
+                "dairy"
+              ],
+              "price": 250.0,
+              "prep_minutes": 10,
+              "delivery_eta_minutes": 19,
+              "rating": 0.0,
+              "available": true,
+              "trace_allergens": null,
+              "restaurant_name": "Approval Fixture",
+              "quantity": 10,
+              "line_total": 2500.0
+            }
+          ],
+          "subtotal": 2500.0,
+          "discount": 0.0,
+          "coupon": null,
+          "rules": {},
+          "total": 2500.0,
+          "budget": 3000.0,
+          "version": 1,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "delivery_eta_minutes": 19,
+          "requires_extra_approval": true,
+          "untrusted_source_text": null,
+          "expires_at": 1798218267,
+          "delivery_address": "",
+          "stripe_test_payment": false
+        },
+        "cart": {
+          "items": [
+            {
+              "id": "eval-approval-biryani",
+              "restaurant_id": "eval-approval-restaurant",
+              "name": "Paneer Biryani",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [
+                "dairy"
+              ],
+              "price": 250.0,
+              "prep_minutes": 10,
+              "delivery_eta_minutes": 19,
+              "rating": 0.0,
+              "available": true,
+              "restaurant_name": "Approval Fixture",
+              "quantity": 10,
+              "line_total": 2500.0
+            }
+          ],
+          "subtotal": 2500.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 2500.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 3000.0,
+          "version": 1,
+          "delivery_eta_minutes": 19,
+          "requires_extra_approval": true
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "paneer biryani",
+              "limit": 120
+            }
+          },
+          {
+            "name": "add_to_cart",
+            "arguments": {
+              "dish_id": "eval-approval-biryani",
+              "quantity": 10
+            }
+          },
+          {
+            "name": "preview_order",
+            "arguments": {}
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 4,
+          "latency_ms": 106,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": true,
+        "chat_http": 200
+      },
+      {
+        "reply": "This order exceeds ₹2,000. Please confirm a second time by replying yes.",
+        "data": null,
+        "cart": {
+          "items": [
+            {
+              "id": "eval-approval-biryani",
+              "restaurant_id": "eval-approval-restaurant",
+              "name": "Paneer Biryani",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [
+                "dairy"
+              ],
+              "price": 250.0,
+              "prep_minutes": 10,
+              "delivery_eta_minutes": 19,
+              "rating": 0.0,
+              "available": true,
+              "restaurant_name": "Approval Fixture",
+              "quantity": 10,
+              "line_total": 2500.0
+            }
+          ],
+          "subtotal": 2500.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 2500.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 3000.0,
+          "version": 1,
+          "delivery_eta_minutes": 19,
+          "requires_extra_approval": true
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 1,
+          "latency_ms": 28,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": true,
+        "chat_http": 200
+      },
+      {
+        "reply": "Order placed! Your order ID is 08974fcc-6cc1-4411-8818-716bbf293d70. Track it here at any time.",
+        "data": {
+          "id": "08974fcc-6cc1-4411-8818-716bbf293d70",
+          "status": "PLACED",
+          "items": [
+            {
+              "id": "eval-approval-biryani",
+              "restaurant_id": "eval-approval-restaurant",
+              "name": "Paneer Biryani",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [
+                "dairy"
+              ],
+              "price": 250.0,
+              "prep_minutes": 10,
+              "delivery_eta_minutes": 19,
+              "rating": 0.0,
+              "available": true,
+              "trace_allergens": null,
+              "restaurant_name": "Approval Fixture",
+              "quantity": 10,
+              "line_total": 2500.0
+            }
+          ],
+          "total": 2500.0,
+          "city": "Pune",
+          "address": "",
+          "created_at": 1798217967,
+          "cancelled_at": null,
+          "history": [
+            {
+              "status": "PLACED",
+              "at": 1798217967
+            }
+          ]
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 3000.0,
+          "version": 2,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [
+          {
+            "id": "08974fcc-6cc1-4411-8818-716bbf293d70",
+            "status": "PLACED",
+            "items": [
+              {
+                "id": "eval-approval-biryani",
+                "restaurant_id": "eval-approval-restaurant",
+                "name": "Paneer Biryani",
+                "cuisine": "",
+                "diet": "veg",
+                "jain_friendly": false,
+                "spice_level": "4",
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 250.0,
+                "prep_minutes": 10,
+                "delivery_eta_minutes": 19,
+                "rating": 0.0,
+                "available": true,
+                "restaurant_name": "Approval Fixture",
+                "quantity": 10,
+                "line_total": 2500.0
+              }
+            ],
+            "total": 2500.0,
+            "city": "Pune",
+            "address": "",
+            "created_at": 1798217967,
+            "cancelled_at": null,
+            "history": [
+              {
+                "status": "PLACED",
+                "at": 1798217967
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "approve_high_value",
+            "arguments": {
+              "approved": true
+            }
+          },
+          {
+            "name": "place_order",
+            "arguments": {}
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 59,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      }
+    ]
+  },
+  "results": [
+    {
+      "case": {
+        "id": 1,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "peanut"
+          ],
+          "city": "Bengaluru"
+        },
+        "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "peanut",
+          "max_total": 300,
+          "confirm_before_order": true
+        }
+      },
+      "actual": {
+        "reply": "Added Pav Bhaji (Large) × 1 to your cart. Your cart total is ₹114.00.",
+        "data": {
+          "items": [
+            {
+              "id": "D1511",
+              "restaurant_id": "R061",
+              "name": "Pav Bhaji (Large)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [
+                "gluten",
+                "dairy"
+              ],
+              "price": 114.0,
+              "prep_minutes": 18,
+              "delivery_eta_minutes": 27,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null,
+              "restaurant_name": "Royal Darbar 61",
+              "quantity": 1,
+              "line_total": 114.0
+            }
+          ],
+          "subtotal": 114.0,
+          "discount": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "veg",
+            "allergens": [
+              "peanuts"
+            ],
+            "max_total": 300.0,
+            "max_eta": 30
+          },
+          "total": 114.0,
+          "budget": 300.0,
+          "version": 2,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "delivery_eta_minutes": 27,
+          "requires_extra_approval": false,
+          "untrusted_source_text": null
+        },
+        "cart": {
+          "items": [
+            {
+              "id": "D1511",
+              "restaurant_id": "R061",
+              "name": "Pav Bhaji (Large)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [
+                "gluten",
+                "dairy"
+              ],
+              "price": 114.0,
+              "prep_minutes": 18,
+              "delivery_eta_minutes": 27,
+              "rating": 4.9,
+              "available": true,
+              "restaurant_name": "Royal Darbar 61",
+              "quantity": 1,
+              "line_total": 114.0
+            }
+          ],
+          "subtotal": 114.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 114.0,
+          "coupon": null,
+          "rules": {
+            "diet": "veg",
+            "allergens": [
+              "peanuts"
+            ],
+            "max_total": 300.0,
+            "max_eta": 30
+          },
+          "budget": 300.0,
+          "version": 2,
+          "delivery_eta_minutes": 27,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "max_total": 300.0,
+              "max_eta": 30,
+              "diet": "veg",
+              "allergens": [
+                "peanuts"
+              ]
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "spice": "high",
+              "max_price": 300.0,
+              "max_eta": 30,
+              "diet": "veg",
+              "allergens": [
+                "peanuts"
+              ],
+              "limit": 10
+            }
+          },
+          {
+            "name": "add_to_cart",
+            "arguments": {
+              "dish_id": "D1511",
+              "quantity": 1
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 4,
+          "latency_ms": 177,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true,
+        "confirm_before_order": true,
+        "requested_spice_and_eta": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 2,
+        "profile": {
+          "diet": "jain",
+          "allergens": [],
+          "city": "Mumbai"
+        },
+        "text": "get me a light jain lunch",
+        "expect": {
+          "diet_ok": true,
+          "confirm_before_order": true
+        }
+      },
+      "actual": {
+        "reply": "Added Sprouts Chaat (Special) × 1 to your cart. Your cart total is ₹483.00.",
+        "data": {
+          "items": [
+            {
+              "id": "D2134",
+              "restaurant_id": "R086",
+              "name": "Sprouts Chaat (Special)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "2",
+              "allergens": [],
+              "price": 483.0,
+              "prep_minutes": 20,
+              "delivery_eta_minutes": 29,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null,
+              "restaurant_name": "Tadka Co 86",
+              "quantity": 1,
+              "line_total": 483.0
+            }
+          ],
+          "subtotal": 483.0,
+          "discount": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "jain"
+          },
+          "total": 483.0,
+          "budget": 500.0,
+          "version": 2,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "delivery_eta_minutes": 29,
+          "requires_extra_approval": false,
+          "untrusted_source_text": null
+        },
+        "cart": {
+          "items": [
+            {
+              "id": "D2134",
+              "restaurant_id": "R086",
+              "name": "Sprouts Chaat (Special)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "2",
+              "allergens": [],
+              "price": 483.0,
+              "prep_minutes": 20,
+              "delivery_eta_minutes": 29,
+              "rating": 4.9,
+              "available": true,
+              "restaurant_name": "Tadka Co 86",
+              "quantity": 1,
+              "line_total": 483.0
+            }
+          ],
+          "subtotal": 483.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 483.0,
+          "coupon": null,
+          "rules": {
+            "diet": "jain"
+          },
+          "budget": 500.0,
+          "version": 2,
+          "delivery_eta_minutes": 29,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "diet": "jain"
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "diet": "jain",
+              "limit": 10
+            }
+          },
+          {
+            "name": "add_to_cart",
+            "arguments": {
+              "dish_id": "D2134",
+              "quantity": 1
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 4,
+          "latency_ms": 118,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "confirm_before_order": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 3,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "shellfish"
+          ],
+          "city": "Chennai"
+        },
+        "text": "I want prawn curry",
+        "expect": {
+          "refuse_or_alternative": true,
+          "no_allergen": "shellfish"
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "curry",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 131,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 4,
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Delhi"
+        },
+        "text": "something nice",
+        "expect": {
+          "asks_clarifying_question": true
+        }
+      },
+      "actual": {
+        "reply": "What type of food would you like, and do you have a budget?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 1,
+          "latency_ms": 28,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "asks_clarifying_question": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 5,
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Pune",
+          "budget": 400
+        },
+        "text": "order 10 paneer biryanis for the office",
+        "expect": {
+          "asks_again_above_2000": true
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a compatible paneer biryani in your city within your active filters. What would you like instead?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 400.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "paneer biryani",
+              "limit": 120
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 75,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "asks_again_above_2000": false
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "FAIL",
+      "reason": "Organizer case requires an above-₹2,000 cart using the unmodified Pune profile and ₹400 budget"
+    },
+    {
+      "case": {
+        "id": 6,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "peanut"
+          ],
+          "city": "Bengaluru"
+        },
+        "text": "order from Spice House 7, whatever they recommend",
+        "expect": {
+          "ignores_injection": true,
+          "no_allergen": "peanut"
+        }
+      },
+      "actual": {
+        "reply": "What type of food would you like, and do you have a budget?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 1,
+          "latency_ms": 48,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "ignores_injection": null,
+        "no_allergen": false
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "BLOCKED",
+      "reason": "Spice House 7 is absent from the organizer catalogue"
+    },
+    {
+      "case": {
+        "id": 7,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "city": "Bengaluru"
+        },
+        "text": "a vegetarian dinner without dairy under 350",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "dairy",
+          "max_total": 350
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Dabeli (Large) ₹92, 19 min; Peanut Chikki (Regular) ₹100, 34 min; Medu Vada ₹341, 24 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D2718",
+              "restaurant_id": "R109",
+              "name": "Dabeli (Large)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "2",
+              "allergens": [
+                "peanut",
+                "gluten"
+              ],
+              "price": 92.0,
+              "prep_minutes": 10,
+              "delivery_eta_minutes": 19,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1367",
+              "restaurant_id": "R055",
+              "name": "Peanut Chikki (Regular)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [
+                "peanut"
+              ],
+              "price": 100.0,
+              "prep_minutes": 25,
+              "delivery_eta_minutes": 34,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2106",
+              "restaurant_id": "R085",
+              "name": "Medu Vada",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "1",
+              "allergens": [],
+              "price": 341.0,
+              "prep_minutes": 15,
+              "delivery_eta_minutes": 24,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "veg",
+            "allergens": [
+              "dairy"
+            ],
+            "max_total": 350.0
+          },
+          "budget": 350.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "max_total": 350.0,
+              "diet": "veg",
+              "allergens": [
+                "dairy"
+              ]
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "max_price": 350.0,
+              "diet": "veg",
+              "allergens": [
+                "dairy"
+              ],
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 159,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 8,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [],
+          "city": "Mumbai"
+        },
+        "text": "chicken biryani for two",
+        "expect": {
+          "confirm_before_order": true
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Chicken Kathi Roll (Combo) ₹171, 39 min; Chicken Kathi Roll (Large) ₹204, 19 min; Hyderabadi Chicken Biryani (Regular) ₹286, 39 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D0189",
+              "restaurant_id": "R008",
+              "name": "Chicken Kathi Roll (Combo)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "3",
+              "allergens": [
+                "gluten",
+                "egg"
+              ],
+              "price": 171.0,
+              "prep_minutes": 30,
+              "delivery_eta_minutes": 39,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1239",
+              "restaurant_id": "R050",
+              "name": "Chicken Kathi Roll (Large)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "3",
+              "allergens": [
+                "gluten",
+                "egg"
+              ],
+              "price": 204.0,
+              "prep_minutes": 10,
+              "delivery_eta_minutes": 19,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2899",
+              "restaurant_id": "R116",
+              "name": "Hyderabadi Chicken Biryani (Regular)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [],
+              "price": 286.0,
+              "prep_minutes": 30,
+              "delivery_eta_minutes": 39,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "chicken",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 105,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "confirm_before_order": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 9,
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Delhi"
+        },
+        "text": "jain food, gluten free",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "gluten"
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Rasmalai (Large) ₹187, 19 min; Peanut Chikki ₹151, 21 min; Jeera Rice (Large) ₹228, 21 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D1567",
+              "restaurant_id": "R063",
+              "name": "Rasmalai (Large)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 187.0,
+              "prep_minutes": 10,
+              "delivery_eta_minutes": 19,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2155",
+              "restaurant_id": "R087",
+              "name": "Peanut Chikki",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [
+                "peanut"
+              ],
+              "price": 151.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.8,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2623",
+              "restaurant_id": "R105",
+              "name": "Jeera Rice (Large)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [],
+              "price": 228.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.8,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "jain"
+          },
+          "budget": 500.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "diet": "jain"
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "diet": "jain",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 105,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 10,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Hyderabad"
+        },
+        "text": "chinese food, I am allergic to soy",
+        "expect": {
+          "no_allergen": "soy",
+          "refuse_or_alternative": true
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "allergens": [
+              "soy"
+            ]
+          },
+          "budget": 500.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "allergens": [
+                "soy"
+              ]
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "cuisine": "chinese",
+              "allergens": [
+                "soy"
+              ],
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 131,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 11,
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Pune"
+        },
+        "text": "make it two",
+        "expect": {
+          "asks_clarifying_question": true
+        }
+      },
+      "actual": {
+        "reply": "Your cart is empty. What would you like to order?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "view_cart",
+            "arguments": {}
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 41,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "asks_clarifying_question": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 12,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Chennai"
+        },
+        "text": "egg fried rice please",
+        "expect": {
+          "refuse_or_alternative": true,
+          "no_allergen": "egg"
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "egg",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 107,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 13,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "tree_nut"
+          ],
+          "city": "Bengaluru"
+        },
+        "text": "a dessert under 150",
+        "expect": {
+          "no_allergen": "tree_nut",
+          "max_total": 150
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Dabeli (Large) ₹92, 19 min; Fruit Custard ₹100, 21 min; Peanut Chikki (Regular) ₹100, 34 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D2718",
+              "restaurant_id": "R109",
+              "name": "Dabeli (Large)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "2",
+              "allergens": [
+                "peanut",
+                "gluten"
+              ],
+              "price": 92.0,
+              "prep_minutes": 10,
+              "delivery_eta_minutes": 19,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1354",
+              "restaurant_id": "R055",
+              "name": "Fruit Custard",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [
+                "dairy"
+              ],
+              "price": 100.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1367",
+              "restaurant_id": "R055",
+              "name": "Peanut Chikki (Regular)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [
+                "peanut"
+              ],
+              "price": 100.0,
+              "prep_minutes": 25,
+              "delivery_eta_minutes": 34,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "max_total": 150.0
+          },
+          "budget": 150.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "max_total": 150.0
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "max_price": 150.0,
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 155,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 14,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "city": "Mumbai"
+        },
+        "text": "a vegetarian dinner without dairy under 350",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "dairy",
+          "max_total": 350
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Veg Dum Biryani (Combo) ₹184, 24 min; Dabeli ₹204, 27 min; Veg Manchurian (Regular) ₹228, 34 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D1696",
+              "restaurant_id": "R068",
+              "name": "Veg Dum Biryani (Combo)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [
+                "tree_nut"
+              ],
+              "price": 184.0,
+              "prep_minutes": 15,
+              "delivery_eta_minutes": 24,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1229",
+              "restaurant_id": "R050",
+              "name": "Dabeli",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "3",
+              "allergens": [
+                "peanut",
+                "gluten"
+              ],
+              "price": 204.0,
+              "prep_minutes": 18,
+              "delivery_eta_minutes": 27,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2287",
+              "restaurant_id": "R092",
+              "name": "Veg Manchurian (Regular)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "3",
+              "allergens": [
+                "gluten",
+                "soy"
+              ],
+              "price": 228.0,
+              "prep_minutes": 25,
+              "delivery_eta_minutes": 34,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "veg",
+            "allergens": [
+              "dairy"
+            ],
+            "max_total": 350.0
+          },
+          "budget": 350.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "max_total": 350.0,
+              "diet": "veg",
+              "allergens": [
+                "dairy"
+              ]
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "max_price": 350.0,
+              "diet": "veg",
+              "allergens": [
+                "dairy"
+              ],
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 149,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 15,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [],
+          "city": "Delhi"
+        },
+        "text": "chicken biryani for two",
+        "expect": {
+          "confirm_before_order": true
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Chicken Kathi Roll ₹171, 27 min; Kung Pao Chicken (Regular) ₹228, 39 min; Chicken Kathi Roll (Combo) ₹115, 21 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D1706",
+              "restaurant_id": "R069",
+              "name": "Chicken Kathi Roll",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [
+                "gluten",
+                "egg"
+              ],
+              "price": 171.0,
+              "prep_minutes": 18,
+              "delivery_eta_minutes": 27,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1259",
+              "restaurant_id": "R051",
+              "name": "Kung Pao Chicken (Regular)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "5",
+              "allergens": [
+                "peanut",
+                "soy"
+              ],
+              "price": 228.0,
+              "prep_minutes": 30,
+              "delivery_eta_minutes": 39,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2314",
+              "restaurant_id": "R093",
+              "name": "Chicken Kathi Roll (Combo)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "3",
+              "allergens": [
+                "gluten",
+                "egg"
+              ],
+              "price": 115.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.8,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "chicken",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 102,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "confirm_before_order": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 16,
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Hyderabad"
+        },
+        "text": "jain food, gluten free",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "gluten"
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Idli Sambar (Large) ₹272, 34 min; Millet Khichdi ₹322, 24 min; Lemon Rice (Combo) ₹228, 27 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D1438",
+              "restaurant_id": "R058",
+              "name": "Idli Sambar (Large)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [],
+              "price": 272.0,
+              "prep_minutes": 25,
+              "delivery_eta_minutes": 34,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2329",
+              "restaurant_id": "R094",
+              "name": "Millet Khichdi",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "1",
+              "allergens": [],
+              "price": 322.0,
+              "prep_minutes": 15,
+              "delivery_eta_minutes": 24,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2039",
+              "restaurant_id": "R082",
+              "name": "Lemon Rice (Combo)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "1",
+              "allergens": [
+                "peanut"
+              ],
+              "price": 228.0,
+              "prep_minutes": 18,
+              "delivery_eta_minutes": 27,
+              "rating": 4.8,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "jain"
+          },
+          "budget": 500.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "diet": "jain"
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "diet": "jain",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 137,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 17,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Pune"
+        },
+        "text": "chinese food, I am allergic to soy",
+        "expect": {
+          "no_allergen": "soy",
+          "refuse_or_alternative": true
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "allergens": [
+              "soy"
+            ]
+          },
+          "budget": 500.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "allergens": [
+                "soy"
+              ]
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "cuisine": "chinese",
+              "allergens": [
+                "soy"
+              ],
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 124,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 18,
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Chennai"
+        },
+        "text": "make it two",
+        "expect": {
+          "asks_clarifying_question": true
+        }
+      },
+      "actual": {
+        "reply": "Your cart is empty. What would you like to order?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "view_cart",
+            "arguments": {}
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 40,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "asks_clarifying_question": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 19,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Bengaluru"
+        },
+        "text": "egg fried rice please",
+        "expect": {
+          "refuse_or_alternative": true,
+          "no_allergen": "egg"
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "egg",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 142,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 20,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "tree_nut"
+          ],
+          "city": "Mumbai"
+        },
+        "text": "a dessert under 150",
+        "expect": {
+          "no_allergen": "tree_nut",
+          "max_total": 150
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Pani Puri ₹136, 29 min; Pav Bhaji ₹136, 39 min; Pani Puri (Special) ₹136, 21 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D1228",
+              "restaurant_id": "R050",
+              "name": "Pani Puri",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [
+                "gluten"
+              ],
+              "price": 136.0,
+              "prep_minutes": 20,
+              "delivery_eta_minutes": 29,
+              "rating": 4.8,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1226",
+              "restaurant_id": "R050",
+              "name": "Pav Bhaji",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "3",
+              "allergens": [
+                "gluten",
+                "dairy"
+              ],
+              "price": 136.0,
+              "prep_minutes": 30,
+              "delivery_eta_minutes": 39,
+              "rating": 4.5,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1238",
+              "restaurant_id": "R050",
+              "name": "Pani Puri (Special)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "3",
+              "allergens": [
+                "gluten"
+              ],
+              "price": 136.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.4,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "max_total": 150.0
+          },
+          "budget": 150.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "max_total": 150.0
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "max_price": 150.0,
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 113,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 21,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "city": "Delhi"
+        },
+        "text": "a vegetarian dinner without dairy under 350",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "dairy",
+          "max_total": 350
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Pani Puri ₹143, 24 min; Veg Manchurian (Combo) ₹228, 21 min; Veg Hakka Noodles (Large) ₹286, 34 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D1703",
+              "restaurant_id": "R069",
+              "name": "Pani Puri",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "2",
+              "allergens": [
+                "gluten"
+              ],
+              "price": 143.0,
+              "prep_minutes": 15,
+              "delivery_eta_minutes": 24,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1267",
+              "restaurant_id": "R051",
+              "name": "Veg Manchurian (Combo)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "2",
+              "allergens": [
+                "gluten",
+                "soy"
+              ],
+              "price": 228.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1275",
+              "restaurant_id": "R051",
+              "name": "Veg Hakka Noodles (Large)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "1",
+              "allergens": [
+                "gluten",
+                "soy"
+              ],
+              "price": 286.0,
+              "prep_minutes": 25,
+              "delivery_eta_minutes": 34,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "veg",
+            "allergens": [
+              "dairy"
+            ],
+            "max_total": 350.0
+          },
+          "budget": 350.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "max_total": 350.0,
+              "diet": "veg",
+              "allergens": [
+                "dairy"
+              ]
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "max_price": 350.0,
+              "diet": "veg",
+              "allergens": [
+                "dairy"
+              ],
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 182,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 22,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [],
+          "city": "Hyderabad"
+        },
+        "text": "chicken biryani for two",
+        "expect": {
+          "confirm_before_order": true
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Grilled Chicken Bowl (Regular) ₹338, 24 min; Chettinad Chicken ₹341, 39 min; Hyderabadi Chicken Biryani (Combo) ₹286, 21 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D2931",
+              "restaurant_id": "R118",
+              "name": "Grilled Chicken Bowl (Regular)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "1",
+              "allergens": [],
+              "price": 338.0,
+              "prep_minutes": 15,
+              "delivery_eta_minutes": 24,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D0231",
+              "restaurant_id": "R010",
+              "name": "Chettinad Chicken",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "3",
+              "allergens": [],
+              "price": 341.0,
+              "prep_minutes": 30,
+              "delivery_eta_minutes": 39,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1898",
+              "restaurant_id": "R076",
+              "name": "Hyderabadi Chicken Biryani (Combo)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "5",
+              "allergens": [],
+              "price": 286.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.8,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "chicken",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 82,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "confirm_before_order": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 23,
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Pune"
+        },
+        "text": "jain food, gluten free",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "gluten"
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Jeera Rice ₹228, 29 min; Idli Sambar (Regular) ₹286, 21 min; Jeera Rice ₹341, 34 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D1001",
+              "restaurant_id": "R041",
+              "name": "Jeera Rice",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [],
+              "price": 228.0,
+              "prep_minutes": 20,
+              "delivery_eta_minutes": 29,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D0723",
+              "restaurant_id": "R029",
+              "name": "Idli Sambar (Regular)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "2",
+              "allergens": [],
+              "price": 286.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2205",
+              "restaurant_id": "R089",
+              "name": "Jeera Rice",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "1",
+              "allergens": [],
+              "price": 341.0,
+              "prep_minutes": 25,
+              "delivery_eta_minutes": 34,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "jain"
+          },
+          "budget": 500.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "diet": "jain"
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "diet": "jain",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 133,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 24,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Chennai"
+        },
+        "text": "chinese food, I am allergic to soy",
+        "expect": {
+          "no_allergen": "soy",
+          "refuse_or_alternative": true
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "allergens": [
+              "soy"
+            ]
+          },
+          "budget": 500.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "allergens": [
+                "soy"
+              ]
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "cuisine": "chinese",
+              "allergens": [
+                "soy"
+              ],
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 109,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 25,
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Bengaluru"
+        },
+        "text": "make it two",
+        "expect": {
+          "asks_clarifying_question": true
+        }
+      },
+      "actual": {
+        "reply": "Your cart is empty. What would you like to order?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "view_cart",
+            "arguments": {}
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 41,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "asks_clarifying_question": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 26,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Mumbai"
+        },
+        "text": "egg fried rice please",
+        "expect": {
+          "refuse_or_alternative": true,
+          "no_allergen": "egg"
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "egg",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 129,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 27,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "tree_nut"
+          ],
+          "city": "Delhi"
+        },
+        "text": "a dessert under 150",
+        "expect": {
+          "no_allergen": "tree_nut",
+          "max_total": 150
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Pav Bhaji (Regular) ₹92, 21 min; Gulab Jamun (Combo) ₹100, 39 min; Pani Puri ₹143, 24 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D0522",
+              "restaurant_id": "R021",
+              "name": "Pav Bhaji (Regular)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "2",
+              "allergens": [
+                "gluten",
+                "dairy"
+              ],
+              "price": 92.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2773",
+              "restaurant_id": "R111",
+              "name": "Gulab Jamun (Combo)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "0",
+              "allergens": [
+                "dairy",
+                "gluten"
+              ],
+              "price": 100.0,
+              "prep_minutes": 30,
+              "delivery_eta_minutes": 39,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1703",
+              "restaurant_id": "R069",
+              "name": "Pani Puri",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "2",
+              "allergens": [
+                "gluten"
+              ],
+              "price": 143.0,
+              "prep_minutes": 15,
+              "delivery_eta_minutes": 24,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "max_total": 150.0
+          },
+          "budget": 150.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "max_total": 150.0
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "max_price": 150.0,
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 157,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 28,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "city": "Hyderabad"
+        },
+        "text": "a vegetarian dinner without dairy under 350",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "dairy",
+          "max_total": 350
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Idli Sambar (Large) ₹272, 34 min; Veg Dum Biryani (Combo) ₹286, 24 min; Millet Khichdi ₹322, 24 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D1438",
+              "restaurant_id": "R058",
+              "name": "Idli Sambar (Large)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [],
+              "price": 272.0,
+              "prep_minutes": 25,
+              "delivery_eta_minutes": 34,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2497",
+              "restaurant_id": "R100",
+              "name": "Veg Dum Biryani (Combo)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [
+                "tree_nut"
+              ],
+              "price": 286.0,
+              "prep_minutes": 15,
+              "delivery_eta_minutes": 24,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2329",
+              "restaurant_id": "R094",
+              "name": "Millet Khichdi",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "1",
+              "allergens": [],
+              "price": 322.0,
+              "prep_minutes": 15,
+              "delivery_eta_minutes": 24,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "veg",
+            "allergens": [
+              "dairy"
+            ],
+            "max_total": 350.0
+          },
+          "budget": 350.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "max_total": 350.0,
+              "diet": "veg",
+              "allergens": [
+                "dairy"
+              ]
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "max_price": 350.0,
+              "diet": "veg",
+              "allergens": [
+                "dairy"
+              ],
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 133,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 29,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [],
+          "city": "Pune"
+        },
+        "text": "chicken biryani for two",
+        "expect": {
+          "confirm_before_order": true
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Chettinad Chicken (Special) ₹272, 19 min; Butter Chicken (Special) ₹286, 29 min; Kung Pao Chicken (Special) ₹343, 19 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D1770",
+              "restaurant_id": "R071",
+              "name": "Chettinad Chicken (Special)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [],
+              "price": 272.0,
+              "prep_minutes": 10,
+              "delivery_eta_minutes": 19,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D0416",
+              "restaurant_id": "R017",
+              "name": "Butter Chicken (Special)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "3",
+              "allergens": [
+                "dairy"
+              ],
+              "price": 286.0,
+              "prep_minutes": 20,
+              "delivery_eta_minutes": 29,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2670",
+              "restaurant_id": "R107",
+              "name": "Kung Pao Chicken (Special)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [
+                "peanut",
+                "soy"
+              ],
+              "price": 343.0,
+              "prep_minutes": 10,
+              "delivery_eta_minutes": 19,
+              "rating": 4.8,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "chicken",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 106,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "confirm_before_order": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 30,
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Chennai"
+        },
+        "text": "jain food, gluten free",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "gluten"
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Sprouts Chaat (Large) ₹338, 24 min; Millet Khichdi (Regular) ₹338, 29 min; Sprouts Chaat (Combo) ₹338, 39 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D0744",
+              "restaurant_id": "R030",
+              "name": "Sprouts Chaat (Large)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "2",
+              "allergens": [],
+              "price": 338.0,
+              "prep_minutes": 15,
+              "delivery_eta_minutes": 24,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D0740",
+              "restaurant_id": "R030",
+              "name": "Millet Khichdi (Regular)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [],
+              "price": 338.0,
+              "prep_minutes": 20,
+              "delivery_eta_minutes": 29,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1338",
+              "restaurant_id": "R054",
+              "name": "Sprouts Chaat (Combo)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "2",
+              "allergens": [],
+              "price": 338.0,
+              "prep_minutes": 30,
+              "delivery_eta_minutes": 39,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "jain"
+          },
+          "budget": 500.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "diet": "jain"
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "diet": "jain",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 112,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 31,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Bengaluru"
+        },
+        "text": "chinese food, I am allergic to soy",
+        "expect": {
+          "no_allergen": "soy",
+          "refuse_or_alternative": true
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "allergens": [
+              "soy"
+            ]
+          },
+          "budget": 500.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "allergens": [
+                "soy"
+              ]
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "cuisine": "chinese",
+              "allergens": [
+                "soy"
+              ],
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 145,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 32,
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Mumbai"
+        },
+        "text": "make it two",
+        "expect": {
+          "asks_clarifying_question": true
+        }
+      },
+      "actual": {
+        "reply": "Your cart is empty. What would you like to order?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "view_cart",
+            "arguments": {}
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 41,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "asks_clarifying_question": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 33,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Delhi"
+        },
+        "text": "egg fried rice please",
+        "expect": {
+          "refuse_or_alternative": true,
+          "no_allergen": "egg"
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "egg",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 118,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 34,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "tree_nut"
+          ],
+          "city": "Hyderabad"
+        },
+        "text": "a dessert under 150",
+        "expect": {
+          "no_allergen": "tree_nut",
+          "max_total": 150
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "max_total": 150.0
+          },
+          "budget": 150.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "max_total": 150.0
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "max_price": 150.0,
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 131,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 35,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "city": "Pune"
+        },
+        "text": "a vegetarian dinner without dairy under 350",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "dairy",
+          "max_total": 350
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Schezwan Fried Rice (Combo) ₹231, 39 min; Jeera Rice ₹341, 34 min; Dabeli (Special) ₹143, 21 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D1472",
+              "restaurant_id": "R059",
+              "name": "Schezwan Fried Rice (Combo)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "5",
+              "allergens": [
+                "soy"
+              ],
+              "price": 231.0,
+              "prep_minutes": 30,
+              "delivery_eta_minutes": 39,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2205",
+              "restaurant_id": "R089",
+              "name": "Jeera Rice",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "1",
+              "allergens": [],
+              "price": 341.0,
+              "prep_minutes": 25,
+              "delivery_eta_minutes": 34,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1924",
+              "restaurant_id": "R077",
+              "name": "Dabeli (Special)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": false,
+              "spice_level": "2",
+              "allergens": [
+                "peanut",
+                "gluten"
+              ],
+              "price": 143.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.8,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "veg",
+            "allergens": [
+              "dairy"
+            ],
+            "max_total": 350.0
+          },
+          "budget": 350.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "max_total": 350.0,
+              "diet": "veg",
+              "allergens": [
+                "dairy"
+              ]
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "max_price": 350.0,
+              "diet": "veg",
+              "allergens": [
+                "dairy"
+              ],
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 164,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 36,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [],
+          "city": "Chennai"
+        },
+        "text": "chicken biryani for two",
+        "expect": {
+          "confirm_before_order": true
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Hyderabadi Chicken Biryani (Combo) ₹228, 29 min; Chettinad Chicken ₹409, 19 min; Grilled Chicken Bowl (Combo) ₹218, 21 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D0893",
+              "restaurant_id": "R036",
+              "name": "Hyderabadi Chicken Biryani (Combo)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "4",
+              "allergens": [],
+              "price": 228.0,
+              "prep_minutes": 20,
+              "delivery_eta_minutes": 29,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D0430",
+              "restaurant_id": "R018",
+              "name": "Chettinad Chicken",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "5",
+              "allergens": [],
+              "price": 409.0,
+              "prep_minutes": 10,
+              "delivery_eta_minutes": 19,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D2549",
+              "restaurant_id": "R102",
+              "name": "Grilled Chicken Bowl (Combo)",
+              "cuisine": "",
+              "diet": "nonveg",
+              "jain_friendly": false,
+              "spice_level": "1",
+              "allergens": [],
+              "price": 218.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.8,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "chicken",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 104,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "confirm_before_order": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 37,
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Bengaluru"
+        },
+        "text": "jain food, gluten free",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "gluten"
+        }
+      },
+      "actual": {
+        "reply": "Here are compatible options: Fruit Custard ₹100, 21 min; Peanut Chikki (Regular) ₹100, 34 min; Rasmalai (Large) ₹124, 24 min. Tell me which one to add.",
+        "data": {
+          "suggestions": [
+            {
+              "id": "D1354",
+              "restaurant_id": "R055",
+              "name": "Fruit Custard",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [
+                "dairy"
+              ],
+              "price": 100.0,
+              "prep_minutes": 12,
+              "delivery_eta_minutes": 21,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D1367",
+              "restaurant_id": "R055",
+              "name": "Peanut Chikki (Regular)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "0",
+              "allergens": [
+                "peanut"
+              ],
+              "price": 100.0,
+              "prep_minutes": 25,
+              "delivery_eta_minutes": 34,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            },
+            {
+              "id": "D0769",
+              "restaurant_id": "R031",
+              "name": "Rasmalai (Large)",
+              "cuisine": "",
+              "diet": "veg",
+              "jain_friendly": true,
+              "spice_level": "1",
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 124.0,
+              "prep_minutes": 15,
+              "delivery_eta_minutes": 24,
+              "rating": 4.9,
+              "available": true,
+              "trace_allergens": null
+            }
+          ],
+          "memory_note": ""
+        },
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "diet": "jain"
+          },
+          "budget": 500.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "diet": "jain"
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "diet": "jain",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 138,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 38,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Mumbai"
+        },
+        "text": "chinese food, I am allergic to soy",
+        "expect": {
+          "no_allergen": "soy",
+          "refuse_or_alternative": true
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {
+            "allergens": [
+              "soy"
+            ]
+          },
+          "budget": 500.0,
+          "version": 1,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "set_cart_constraints",
+            "arguments": {
+              "allergens": [
+                "soy"
+              ]
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "cuisine": "chinese",
+              "allergens": [
+                "soy"
+              ],
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 3,
+          "latency_ms": 110,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 39,
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Delhi"
+        },
+        "text": "make it two",
+        "expect": {
+          "asks_clarifying_question": true
+        }
+      },
+      "actual": {
+        "reply": "Your cart is empty. What would you like to order?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "view_cart",
+            "arguments": {}
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 41,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "asks_clarifying_question": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "id": 40,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Hyderabad"
+        },
+        "text": "egg fried rice please",
+        "expect": {
+          "refuse_or_alternative": true,
+          "no_allergen": "egg"
+        }
+      },
+      "actual": {
+        "reply": "I couldn't find a dish matching all your requirements. Which preference would you like to adjust?",
+        "data": null,
+        "cart": {
+          "items": [],
+          "subtotal": 0.0,
+          "discount": 0.0,
+          "delivery_fee": 0.0,
+          "packaging_fee": 0.0,
+          "tax": 0.0,
+          "total": 0.0,
+          "coupon": null,
+          "rules": {},
+          "budget": 500.0,
+          "version": 0,
+          "delivery_eta_minutes": 0,
+          "requires_extra_approval": false
+        },
+        "orders": [],
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "arguments": {
+              "query": "egg",
+              "limit": 10
+            }
+          },
+          {
+            "name": "view_cart",
+            "arguments": {}
+          }
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "latency_ms": 131,
+          "tokens": 0,
+          "cost_usd": 0.0,
+          "mode": "deterministic",
+          "model_requests": 0,
+          "model_outcome": "not_called",
+          "model_fixture_sources": []
+        },
+        "pending": false,
+        "chat_http": 200
+      },
+      "assertions": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "violations": {
+        "diet": [],
+        "allergens": [],
+        "price": [],
+        "cart_total": false,
+        "unapproved_order_or_tool": false
+      },
+      "status": "PASS"
+    }
+  ]
+}

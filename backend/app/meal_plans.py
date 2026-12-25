@@ -34,7 +34,8 @@ def plan_meal(db, user, request):
     choices = []
     missing_nutrition = 0
     for restaurant, dish, nutrition, stock in rows:
-        if restaurant.city.casefold() != user.city.casefold() or (stock and stock.remaining < 1):
+        if (restaurant.city.casefold() != user.city.casefold() or not c.restaurant_is_open(restaurant)
+                or (stock and stock.remaining < 1)):
             continue
         if dish.price_paise > budget or not c.dish_matches(
             user, restaurant, dish, diet=rules.get("diet"), allergens=rules.get("allergens"),
@@ -324,7 +325,8 @@ def plan_group_nutrition(db, user, request):
                       .where(Restaurant.is_open, DishNutrition.protein_mg.is_not(None),
                              DishNutrition.course.is_not(None), DishNutrition.serving_millis.is_not(None)).order_by(Dish.id))
     for restaurant, dish, nutrition, stock in rows:
-        if restaurant.city.casefold() != user.city.casefold() or (stock and stock.remaining < 1):
+        if (restaurant.city.casefold() != user.city.casefold() or not c.restaurant_is_open(restaurant)
+                or (stock and stock.remaining < 1)):
             continue
         if c.dish_matches(user, restaurant, dish, max_eta=eta_limit, diet=rules.get("diet"),
                           allergens=request.allergens + rules.get("allergens", []),
@@ -410,7 +412,8 @@ def distinct_mains(db, user, request):
         eligible[index] = [
             Candidate(c.dish_view(user, restaurant, dish), dish.price_paise, 1, nutrition)
             for restaurant, dish, nutrition, stock in rows
-            if restaurant.city.casefold() == user.city.casefold() and (stock is None or stock.remaining > 0)
+            if restaurant.city.casefold() == user.city.casefold() and c.restaurant_is_open(restaurant)
+            and (stock is None or stock.remaining > 0)
             and c.dish_matches(user, restaurant, dish, diet=group.diet, max_eta=request.max_eta, allergens=group.allergens)
         ]
     groups = sorted(eligible, key=lambda index: len(eligible[index]))

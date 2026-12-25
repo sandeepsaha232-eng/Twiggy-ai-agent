@@ -6,6 +6,8 @@ import os
 import re
 import secrets
 from collections import defaultdict
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from decimal import Decimal, ROUND_HALF_UP
 from fastapi import HTTPException
 from sqlalchemy import select, update
@@ -120,10 +122,40 @@ def eta(user, restaurant, dish):
     km, _ = distance(user, restaurant)
     return dish.prep_minutes + math.ceil(km / 20 * 60)
 
-def restaurant_view(user, r):
+# Every city in the organizer catalogue uses India Standard Time.
+INDIA_TIME = ZoneInfo("Asia/Kolkata")
+OPEN_HOURS_PATTERN = r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]-(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+
+
+def restaurant_local_time():
+    return datetime.now(INDIA_TIME).strftime("%H:%M")
+
+
+def restaurant_is_open(restaurant, local_time=None):
+    if not restaurant.is_open:
+        return False
+    hours = restaurant.schedule.open_hours if restaurant.schedule else None
+    if not hours:
+        return True
+    start, end = hours.split("-")
+    current = local_time if local_time is not None else restaurant_local_time()
+    if start <= end:
+        return start <= current < end
+    return current >= start or current < end
+
+
+def spice_matches(level, requested):
+    level, requested = normalize(level), normalize(requested)
+    if level == requested:
+        return True
+    bands = {"0": "low", "1": "low", "2": "medium", "3": "medium", "4": "high", "5": "high"}
+    return bands.get(level) == requested
+
+
+def restaurant_view(user, r, local_time=None):
     km, source = distance(user, r)
     # Free-form restaurant descriptions are intentionally omitted from agent-facing results.
-    return {"id": r.id, "name": r.name, "city": r.city, "cuisine": r.cuisine, "rating": r.rating, "is_open": r.is_open,
+    return {"id": r.id, "name": r.name, "city": r.city, "cuisine": r.cuisine, "rating": r.rating, "is_open": restaurant_is_open(r, local_time),
             "distance_km": round(km, 2), "distance_source": source}
 
 def dish_view(user, r, d):
@@ -155,7 +187,7 @@ def dish_matches(user, r, d, *, cuisine=None, max_price=None, max_eta=None, min_
         return False
     if min_rating is not None and d.rating < min_rating:
         return False
-    if spice and normalize(d.spice_level) != normalize(spice):
+    if spice and not spice_matches(d.spice_level, spice):
         return False
     if diet and not dish_diet_ok(d, diet):
         return False
@@ -174,8 +206,9 @@ def dish_matches(user, r, d, *, cuisine=None, max_price=None, max_eta=None, min_
 def search_restaurants(db, user, *, min_rating=None, min_dish_rating=None, include_closed=False, limit=50, offset=0, **filters):
     rows = db.execute(select(Restaurant, Dish).join(Dish, Dish.restaurant_id == Restaurant.id)).all()
     grouped = {}
+    local_time = restaurant_local_time()
     for r, d in rows:
-        if r.city.casefold() != user.city.casefold() or (not include_closed and not r.is_open):
+        if r.city.casefold() != user.city.casefold() or (not include_closed and not restaurant_is_open(r, local_time)):
             continue
         if min_rating is not None and r.rating < min_rating:
             continue
@@ -184,7 +217,7 @@ def search_restaurants(db, user, *, min_rating=None, min_dish_rating=None, inclu
     output = []
     for r, dishes in grouped.values():
         dishes.sort(key=lambda d: (d["price"], d["delivery_eta_minutes"], d["id"]))
-        output.append({**restaurant_view(user,r), "matching_dishes": dishes, "min_price": min(d["price"] for d in dishes),
+        output.append({**restaurant_view(user,r,local_time), "matching_dishes": dishes, "min_price": min(d["price"] for d in dishes),
                        "min_delivery_eta_minutes": min(d["delivery_eta_minutes"] for d in dishes)})
     output.sort(key=lambda r: (-r["rating"], r["min_delivery_eta_minutes"], r["id"]))
     return {"restaurants": output[offset:None if limit is None else offset+limit], "total": len(output)}
@@ -348,7 +381,7 @@ def cart_snapshot(db, user, validate=False):
 def check_dish(user, r, d):
     if r.city.casefold() != user.city.casefold():
         fail("CITY_MISMATCH", "Restaurant is outside your delivery city")
-    if not r.is_open:
+    if not restaurant_is_open(r):
         fail("RESTAURANT_CLOSED", "Restaurant is closed")
     if not d.available:
         fail("DISH_UNAVAILABLE", "Dish is unavailable")

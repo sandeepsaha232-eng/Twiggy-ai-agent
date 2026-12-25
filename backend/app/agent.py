@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from .db import SessionLocal
-from .commerce import ROOT_VEGETABLES
+from .commerce import ROOT_VEGETABLES, normalize
 from .mcp_server import CartResult, CheckoutStatus, ConfirmationStatus, ExtraResult, MenuResult, OrderResult, PreviewResult, RankedMeals, SearchResult
 from .models import ChatState,Token,User,now
 from .security import digest
@@ -911,6 +911,33 @@ async def select_recommended_cart(g, text, state):
     names = ", ".join(f"{dish['name']} × {count}" for dish in selected)
     return f"Added {names} to your cart. Your cart total is ₹{cart['total']:.2f}. You can review your order when you're ready.", cart
 
+COUNTED_ORDER = re.compile(
+    rf"(?:please )?order\s+{COUNT_PATTERN}\s+"
+    r"(?P<dish>[\w'-]+(?: [\w'-]+)*?)(?: for (?:the )?office)?"
+)
+VAGUE_FOOD_REQUEST = re.compile(
+    r"(?:(?:please )?(?:order|get me|suggest|recommend) )?something (?:nice|good|tasty)"
+)
+
+
+async def counted_order(g, state, count, dish):
+    if not 1 <= count <= 99:
+        return "How many would you like? Please choose a quantity from 1 to 99.", None
+    # Compare the full name. A size/special variant may match the requested base dish.
+    name = normalize(dish)
+    singular = re.sub(r"(?<=\w)s$", "", name)
+    options = await g.call("search_restaurants", query=singular, limit=120)
+    matches = [
+        item for restaurant in options["restaurants"] for item in restaurant["matching_dishes"]
+        if normalize(item["name"].split(" (", 1)[0]) in {name, singular}
+    ]
+    if not matches:
+        return f"I couldn't find a compatible {singular} in your city within your active filters. What would you like instead?", None
+    item = min(matches, key=lambda row: (row["price"], -row["rating"], row["id"]))
+    await g.call("add_to_cart", dish_id=item["id"], quantity=count)
+    return await preview(g, state)
+
+
 async def process(g,text,state,persist=None):
     lower=text.casefold().strip().rstrip(".!")
     if confirmation_id := state.get("checkout_uncertain"):
@@ -1046,6 +1073,14 @@ async def process(g,text,state,persist=None):
             cart = await g.call("add_to_cart", dish_id=dish["id"])
             return f"Added {dish['name']} to your cart. Your cart total is ₹{cart['total']:.2f}.", cart
     state.pop("suggested",None)
+    request = lower.rstrip("?").strip()
+    if VAGUE_FOOD_REQUEST.fullmatch(request):
+        return "What type of food would you like, and do you have a budget?", None
+    if order := COUNTED_ORDER.fullmatch(request):
+        if not constraints(request) and not re.search(r"\b(?:and|or|with|without)\b", order["dish"]):
+            return await counted_order(g, state, parse_count(order[1]), order["dish"])
+    if MUTATION.search(lower) and re.search(r"\bsomething (?:spicy|mild)\b", lower) and constraints(lower):
+        return await fallback(g, text, state)
     if os.getenv("LLM_API_KEY"):
         if recommendation_count(lower) is not None:
             return await fallback(g, text, state)

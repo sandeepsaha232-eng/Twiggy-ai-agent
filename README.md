@@ -76,6 +76,10 @@ DATABASE_URL="sqlite:///$twiggy_tests/tests.db" LLM_API_KEY="" \
 
 From `backend/`, run `../.venv/bin/python -m evals.run_adversarial` to rerun the 125-case report. The runner manages its own temporary databases and rewrites the [summary](backend/evals/adversarial_summary.md) and [case results](backend/evals/adversarial_results.json). The default run skips real Stripe calls and live-model evaluation. See the [manual model fixture guide](backend/evals/manual_live_evaluation.md) for cases that need direct model observation.
 
+## Organizer evaluation
+
+Both the organizer JSON and CSV imports produced **38 pass, 1 fail, 1 blocked** across all 40 local cases. INTENT_05 requires a Paneer Biryani order above ₹2,000 for a Pune profile with a ₹400 budget, and the catalogue has no Pune Paneer Biryani. A separate synthetic case verified quantity 10 and both approvals. INTENT_06 and the 15 hidden tasks remain blocked by unavailable fixtures. See the [reproduction commands, metrics and judge deployment plan](backend/evals/organizer_submission.md).
+
 ## Vercel frontend
 
 The React/Vite landing page is hosted on Vercel; the Cloudflare landing preview is no longer the deployment path. The Python application remains a separate backend service (see [Render backend](#render-backend) below).
