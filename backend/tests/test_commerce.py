@@ -14,9 +14,9 @@ def context(tmp_path, monkeypatch):
     engine=make_engine(f"sqlite:///{tmp_path/'test.db'}")
     factory=sessionmaker(bind=engine,expire_on_commit=False)
     Base.metadata.create_all(engine)
-    root=Path(__file__).resolve().parent.parent/"data"
+    root=Path(__file__).resolve().parent/"fixtures"
     with factory() as db:
-        load_catalogue(db,read_rows(root/"demo_restaurants.json"),read_rows(root/"demo_dishes.json"))
+        load_catalogue(db,read_rows(root/"commerce_test_restaurants.json"),read_rows(root/"commerce_test_dishes.json"))
     async def override():
         async with request_session(factory) as db:
             yield db

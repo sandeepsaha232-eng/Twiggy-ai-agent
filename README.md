@@ -2,7 +2,9 @@
 
 Twiggy Genie is a food-ordering demo built for the AccioJob India AI Open hackathon. Open the Twiggy homepage, sign in, and continue to Genie with the same account. Ask for meals by cuisine, budget, diet, or delivery time, inspect dish details, and review your cart before checkout.
 
-The catalogue contains 120 synthetic restaurants and 3,000 synthetic dishes across six Indian cities. All orders and fulfillment are simulated. Stripe checkout is opt-in and accepts only Stripe test methods.
+This lightweight demo branch replaces the previous synthetic seed of 120 restaurants and 3,000 dishes with 10 Bengaluru restaurants and exactly 20 menu offers for 10 canonical dishes. The submitted organizer dataset and the existing AccioJob live submission remain on `main` and are unchanged by this branch. All orders and fulfillment are simulated. Stripe checkout is opt-in and accepts only Stripe test methods.
+
+With `AUTO_SEED_SYNTHETIC=true`, startup synchronizes the database to the checked-in demo catalogue. The sync preserves accounts, orders, and carts whose dishes remain in the demo menu. It stops safely if a removed dish is still referenced by an active cart or evaluator fixture. Use a separate demo database for this branch; do not point it at the submitted hackathon database.
 
 For persistent likes, dislikes, semantic retrieval and read-only team access, see [Food memory setup and API](backend/FOOD-MEMORY.md). Download the local embedding model before using food memory.
 

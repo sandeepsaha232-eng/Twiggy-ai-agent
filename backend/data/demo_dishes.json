@@ -1,10 +1,31 @@
 [
- {"id":"demo-paneer","restaurant_id":"demo-r1","name":"Spicy Paneer Bowl","cuisine":"North Indian","diet":"veg","jain_friendly":false,"spice_level":"high","allergens":["milk"],"price":249,"prep_minutes":15,"rating":4.5},
- {"id":"demo-peanut","restaurant_id":"demo-r1","name":"Peanut Rice","diet":"veg","spice_level":"medium","allergens":["groundnuts"],"price":199,"prep_minutes":10,"rating":4.2},
- {"id":"demo-jain","restaurant_id":"demo-r1","name":"Jain Rice","diet":"veg","jain_friendly":true,"spice_level":"low","allergens":[],"price":150,"prep_minutes":10,"rating":4.4},
- {"id":"demo-chicken","restaurant_id":"demo-r1","name":"Chicken Curry","diet":"nonveg","spice_level":"high","allergens":[],"price":259,"prep_minutes":20,"rating":4.5},
- {"id":"demo-egg","restaurant_id":"demo-r1","name":"Egg Rice","diet":"eggetarian","spice_level":"medium","allergens":["egg"],"price":180,"prep_minutes":12,"rating":4.2},
- {"id":"demo-unknown","restaurant_id":"demo-r1","name":"Unknown Allergen Rice","diet":"veg","spice_level":"low","allergens":null,"price":90,"prep_minutes":10,"rating":4.1},
- {"id":"demo-closed","restaurant_id":"demo-r2","name":"Dosa","diet":"veg","spice_level":"low","allergens":[],"price":120,"prep_minutes":10,"rating":4.1},
- {"id":"demo-mumbai","restaurant_id":"demo-r3","name":"Mumbai Thali","diet":"veg","spice_level":"medium","allergens":[],"price":220,"prep_minutes":15,"rating":4.2}
+  {"id":"demo-light-d01a","restaurant_id":"demo-light-r01","name":"Chole Bhature","cuisine":"Punjabi","diet":"veg","jain_friendly":false,"spice_level":"medium","allergens":["wheat","gluten"],"ingredients":["chickpeas","wheat flour","tomato","spices"],"price":239,"prep_minutes":20,"rating":4.5,"available":true},
+  {"id":"demo-light-d01b","restaurant_id":"demo-light-r02","name":"Chole Bhature","cuisine":"Punjabi","diet":"veg","jain_friendly":false,"spice_level":"medium","allergens":["wheat","gluten"],"ingredients":["chickpeas","wheat flour","onion","spices"],"price":275,"prep_minutes":24,"rating":4.3,"available":true},
+
+  {"id":"demo-light-d02a","restaurant_id":"demo-light-r02","name":"Paneer Tikka","cuisine":"North Indian","diet":"veg","jain_friendly":false,"spice_level":"high","allergens":["milk"],"ingredients":["paneer","yogurt","bell pepper","spices"],"price":329,"prep_minutes":18,"rating":4.6,"available":true},
+  {"id":"demo-light-d02b","restaurant_id":"demo-light-r03","name":"Paneer Tikka","cuisine":"North Indian","diet":"veg","jain_friendly":false,"spice_level":"high","allergens":["milk"],"ingredients":["paneer","yogurt","bell pepper","spices"],"price":365,"prep_minutes":22,"rating":4.7,"available":true},
+
+  {"id":"demo-light-d03a","restaurant_id":"demo-light-r04","name":"Veg Biryani","cuisine":"Hyderabadi","diet":"veg","jain_friendly":false,"spice_level":"medium","allergens":["milk"],"ingredients":["basmati rice","mixed vegetables","yogurt","whole spices"],"price":289,"prep_minutes":25,"rating":4.4,"available":true},
+  {"id":"demo-light-d03b","restaurant_id":"demo-light-r05","name":"Veg Biryani","cuisine":"South Indian","diet":"veg","jain_friendly":false,"spice_level":"medium","allergens":["milk"],"ingredients":["basmati rice","mixed vegetables","ghee","whole spices"],"price":315,"prep_minutes":27,"rating":4.5,"available":true},
+
+  {"id":"demo-light-d04a","restaurant_id":"demo-light-r05","name":"Masala Dosa","cuisine":"South Indian","diet":"veg","jain_friendly":false,"spice_level":"medium","allergens":["milk"],"ingredients":["rice","urad dal","potato","ghee"],"price":149,"prep_minutes":12,"rating":4.6,"available":true},
+  {"id":"demo-light-d04b","restaurant_id":"demo-light-r06","name":"Masala Dosa","cuisine":"South Indian","diet":"veg","jain_friendly":false,"spice_level":"medium","allergens":["milk"],"ingredients":["rice","urad dal","potato","butter"],"price":179,"prep_minutes":16,"rating":4.2,"available":true},
+
+  {"id":"demo-light-d05a","restaurant_id":"demo-light-r07","name":"Veg Momos","cuisine":"Tibetan","diet":"veg","jain_friendly":false,"spice_level":"medium","allergens":["wheat","gluten","soy"],"ingredients":["wheat flour","cabbage","carrot","soy sauce"],"price":199,"prep_minutes":16,"rating":4.4,"available":true},
+  {"id":"demo-light-d05b","restaurant_id":"demo-light-r08","name":"Veg Momos","cuisine":"Chinese","diet":"veg","jain_friendly":false,"spice_level":"medium","allergens":["wheat","gluten","soy"],"ingredients":["wheat flour","cabbage","spring onion","soy sauce"],"price":229,"prep_minutes":20,"rating":4.3,"available":true},
+
+  {"id":"demo-light-d06a","restaurant_id":"demo-light-r01","name":"Dal Makhani","cuisine":"Punjabi","diet":"veg","jain_friendly":false,"spice_level":"low","allergens":["milk"],"ingredients":["black lentils","kidney beans","cream","butter"],"price":269,"prep_minutes":28,"rating":4.5,"available":true},
+  {"id":"demo-light-d06b","restaurant_id":"demo-light-r03","name":"Dal Makhani","cuisine":"North Indian","diet":"veg","jain_friendly":false,"spice_level":"low","allergens":["milk"],"ingredients":["black lentils","kidney beans","cream","butter"],"price":299,"prep_minutes":30,"rating":4.6,"available":true},
+
+  {"id":"demo-light-d07a","restaurant_id":"demo-light-r08","name":"Hakka Noodles","cuisine":"Indo-Chinese","diet":"veg","jain_friendly":false,"spice_level":"medium","allergens":["wheat","gluten","soy"],"ingredients":["wheat noodles","cabbage","carrot","soy sauce"],"price":249,"prep_minutes":18,"rating":4.4,"available":true},
+  {"id":"demo-light-d07b","restaurant_id":"demo-light-r09","name":"Hakka Noodles","cuisine":"Indo-Chinese","diet":"veg","jain_friendly":false,"spice_level":"medium","allergens":["wheat","gluten","soy"],"ingredients":["wheat noodles","bell pepper","spring onion","soy sauce"],"price":289,"prep_minutes":24,"rating":4.2,"available":true},
+
+  {"id":"demo-light-d08a","restaurant_id":"demo-light-r09","name":"Margherita Pizza","cuisine":"Italian","diet":"veg","jain_friendly":false,"spice_level":"low","allergens":["wheat","gluten","milk"],"ingredients":["wheat flour","tomato","mozzarella","basil"],"price":349,"prep_minutes":21,"rating":4.6,"available":true},
+  {"id":"demo-light-d08b","restaurant_id":"demo-light-r10","name":"Margherita Pizza","cuisine":"Italian","diet":"veg","jain_friendly":false,"spice_level":"low","allergens":["wheat","gluten","milk"],"ingredients":["wheat flour","tomato","mozzarella","basil"],"price":399,"prep_minutes":28,"rating":4.4,"available":true},
+
+  {"id":"demo-light-d09a","restaurant_id":"demo-light-r04","name":"Chicken Biryani","cuisine":"Hyderabadi","diet":"nonveg","jain_friendly":false,"spice_level":"high","allergens":["milk"],"ingredients":["chicken","basmati rice","yogurt","whole spices"],"price":359,"prep_minutes":30,"rating":4.7,"available":true},
+  {"id":"demo-light-d09b","restaurant_id":"demo-light-r06","name":"Chicken Biryani","cuisine":"Hyderabadi","diet":"nonveg","jain_friendly":false,"spice_level":"high","allergens":["milk"],"ingredients":["chicken","basmati rice","ghee","whole spices"],"price":399,"prep_minutes":34,"rating":4.5,"available":true},
+
+  {"id":"demo-light-d10a","restaurant_id":"demo-light-r07","name":"Chicken Tikka","cuisine":"North Indian","diet":"nonveg","jain_friendly":false,"spice_level":"high","allergens":["milk"],"ingredients":["chicken","yogurt","ginger","tandoori spices"],"price":329,"prep_minutes":24,"rating":4.5,"available":true},
+  {"id":"demo-light-d10b","restaurant_id":"demo-light-r10","name":"Chicken Tikka","cuisine":"North Indian","diet":"nonveg","jain_friendly":false,"spice_level":"high","allergens":["milk"],"ingredients":["chicken","yogurt","ginger","tandoori spices"],"price":369,"prep_minutes":29,"rating":4.4,"available":true}
 ]

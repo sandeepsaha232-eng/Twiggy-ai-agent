@@ -23,12 +23,10 @@ from .manual_eval import seed_evaluation_user
 def initialize_database():
     Base.metadata.create_all(engine)
     if os.getenv("AUTO_SEED_SYNTHETIC","true").lower()=="true":
-        from .models import Restaurant
         from .catalogue import generate
-        from .seed import load_catalogue
+        from .seed import replace_catalogue
         with SessionLocal() as db:
-            if not db.scalar(select(Restaurant.id).limit(1)):
-                load_catalogue(db,*generate())
+            replace_catalogue(db,*generate())
 
 
 @asynccontextmanager

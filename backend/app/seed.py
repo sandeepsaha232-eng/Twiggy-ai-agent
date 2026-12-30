@@ -5,8 +5,10 @@ import json
 from pathlib import Path
 from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
+from sqlalchemy import select
 from .db import Base, engine, SessionLocal
-from .models import Restaurant, RestaurantCharges, Dish, DishIngredients, DishNutrition, DishStock, RestaurantSchedule
+from .models import (Restaurant, RestaurantCharges, Dish, DishIngredients, DishNutrition,
+                     DishStock, RestaurantSchedule, CartItem, ManualEvaluationFixture)
 from .commerce import OPEN_HOURS_PATTERN, paise
 from .schemas import Diet
 
@@ -106,11 +108,14 @@ def normalize_row(row, restaurant):
             row[key]=None
     return row
 
-def load_catalogue(db, restaurants, dishes):
+def _validated_catalogue(restaurants, dishes):
     rs=[RestaurantInput.model_validate(normalize_row(row,True)) for row in restaurants]
     ds=[DishInput.model_validate(normalize_row(row,False)) for row in dishes]
     if len({r.id for r in rs})!=len(rs) or len({d.id for d in ds})!=len(ds):
         raise ValueError("Duplicate catalogue identifiers")
+    return rs,ds
+
+def _upsert_catalogue(db, rs, ds):
     for r in rs:
         values = r.model_dump()
         delivery = values.pop("delivery_fee")
@@ -161,7 +166,57 @@ def load_catalogue(db, restaurants, dishes):
             nutrition = db.get(DishNutrition, d.id)
             if nutrition is not None:
                 db.delete(nutrition)
+
+def load_catalogue(db, restaurants, dishes):
+    """Upsert source rows without deleting existing catalogue or user data."""
+    rs,ds=_validated_catalogue(restaurants,dishes)
+    _upsert_catalogue(db,rs,ds)
     db.commit()
+    return len(rs),len(ds)
+
+def replace_catalogue(db, restaurants, dishes):
+    """Synchronize an isolated demo catalogue while preserving users and order snapshots.
+
+    A removed dish that is still referenced by a live cart or evaluator fixture is
+    a hard stop. The caller can then migrate that reference explicitly instead of
+    silently losing cart contents or leaving invalid foreign keys.
+    """
+    rs,ds=_validated_catalogue(restaurants,dishes)
+    target_restaurants={r.id for r in rs}
+    target_dishes={d.id for d in ds}
+    missing={d.restaurant_id for d in ds}-target_restaurants
+    if missing:
+        raise ValueError(f"Replacement dishes reference missing restaurants: {', '.join(sorted(missing))}")
+    old_dishes=set(db.scalars(select(Dish.id)).all())-target_dishes
+    old_restaurants=set(db.scalars(select(Restaurant.id)).all())-target_restaurants
+
+    if old_dishes:
+        cart_refs=set(db.scalars(select(CartItem.dish_id).where(CartItem.dish_id.in_(old_dishes))).all())
+        fixture_refs=set(db.scalars(select(ManualEvaluationFixture.dish_id).where(
+            ManualEvaluationFixture.dish_id.in_(old_dishes))).all())
+        if cart_refs or fixture_refs:
+            blocked=sorted(cart_refs|fixture_refs)
+            raise ValueError("Cannot remove catalogue dishes referenced by active carts or evaluation fixtures: "
+                             + ", ".join(blocked))
+    if old_restaurants:
+        fixture_restaurants=set(db.scalars(select(ManualEvaluationFixture.restaurant_id).where(
+            ManualEvaluationFixture.restaurant_id.in_(old_restaurants))).all())
+        if fixture_restaurants:
+            raise ValueError("Cannot remove restaurants referenced by evaluation fixtures: "
+                             + ", ".join(sorted(fixture_restaurants)))
+
+    try:
+        _upsert_catalogue(db,rs,ds)
+        db.flush()
+        for dish_id in sorted(old_dishes):
+            db.delete(db.get(Dish,dish_id))
+        db.flush()
+        for restaurant_id in sorted(old_restaurants):
+            db.delete(db.get(Restaurant,restaurant_id))
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     return len(rs),len(ds)
 
 def main():
@@ -178,7 +233,8 @@ def main():
         parser.error("Provide --restaurants and --dishes, or --demo")
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
-        r,d=load_catalogue(db,read_rows(args.restaurants),read_rows(args.dishes))
+        r,d=replace_catalogue(db,read_rows(args.restaurants),read_rows(args.dishes)) if args.demo else load_catalogue(
+            db,read_rows(args.restaurants),read_rows(args.dishes))
     print(f"Imported {r} restaurants and {d} dishes")
 
 if __name__=="__main__":
