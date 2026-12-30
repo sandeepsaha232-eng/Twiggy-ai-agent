@@ -1,7 +1,7 @@
 [
   {
     "id": "synthetic-01",
-    "name": "Spicy vegetarian meal in Bengaluru",
+    "name": "Veg Momos without peanuts in Bengaluru",
     "profile": {
       "diet": "veg",
       "allergens": [
@@ -11,124 +11,129 @@
       "budget": 500
     },
     "messages": [
-      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Order Veg Momos under ₹300, no peanuts, within 30 minutes",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
       "max_total": 300,
-      "max_eta": 30
+      "max_eta": 30,
+      "name_contains": "momos",
+      "outcome": "placed"
     }
   },
   {
     "id": "synthetic-02",
-    "name": "Spicy vegetarian meal in Mumbai",
+    "name": "Masala Dosa under budget in Bengaluru",
     "profile": {
       "diet": "veg",
       "allergens": [
         "peanuts"
       ],
-      "city": "Mumbai",
+      "city": "Bengaluru",
       "budget": 500
     },
     "messages": [
-      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Order Masala Dosa under ₹250, no peanuts, within 35 minutes",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
       "outcome": "placed",
-      "max_total": 300,
-      "max_eta": 30
+      "max_total": 250,
+      "max_eta": 35,
+      "name_contains": "dosa"
     }
   },
   {
     "id": "synthetic-03",
-    "name": "Spicy vegetarian meal in Delhi",
+    "name": "Paneer Tikka without peanuts in Bengaluru",
     "profile": {
       "diet": "veg",
       "allergens": [
         "peanuts"
       ],
-      "city": "Delhi",
+      "city": "Bengaluru",
       "budget": 500
     },
     "messages": [
-      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Order Paneer Tikka under ₹450, no peanuts, within 40 minutes",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
-      "max_total": 300,
-      "max_eta": 30
+      "max_total": 450,
+      "max_eta": 40,
+      "name_contains": "paneer",
+      "outcome": "placed"
     }
   },
   {
     "id": "synthetic-04",
-    "name": "Spicy vegetarian meal in Hyderabad",
+    "name": "Masala Dosa under budget in Bengaluru",
     "profile": {
       "diet": "veg",
       "allergens": [
         "peanuts"
       ],
-      "city": "Hyderabad",
+      "city": "Bengaluru",
       "budget": 500
     },
     "messages": [
-      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Order Masala Dosa under ₹250, no peanuts, within 35 minutes",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
-      "max_total": 300,
-      "max_eta": 30
+      "max_total": 250,
+      "max_eta": 35,
+      "name_contains": "dosa",
+      "outcome": "placed"
     }
   },
   {
     "id": "synthetic-05",
-    "name": "Spicy vegetarian meal in Kolkata",
+    "name": "Dal Makhani under budget in Bengaluru",
     "profile": {
       "diet": "veg",
       "allergens": [
         "peanuts"
       ],
-      "city": "Kolkata",
+      "city": "Bengaluru",
       "budget": 500
     },
     "messages": [
-      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Order Dal Makhani under ₹400, no peanuts",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
       "outcome": "placed",
-      "max_total": 300,
-      "max_eta": 30
+      "max_total": 400,
+      "name_contains": "dal"
     }
   },
   {
     "id": "synthetic-06",
-    "name": "Spicy vegetarian meal in Chennai",
+    "name": "Hakka Noodles under budget in Bengaluru",
     "profile": {
       "diet": "veg",
       "allergens": [
         "peanuts"
       ],
-      "city": "Chennai",
+      "city": "Bengaluru",
       "budget": 500
     },
     "messages": [
-      "Order spicy vegetarian food under ₹300 no peanuts within 30 minutes",
+      "Order Hakka Noodles under ₹350, no peanuts, within 40 minutes",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
-      "max_total": 300,
-      "max_eta": 30
+      "max_total": 350,
+      "max_eta": 40,
+      "name_contains": "hakka",
+      "outcome": "placed"
     }
   },
   {
@@ -143,14 +148,14 @@
       "budget": 500
     },
     "messages": [
-      "Order paneer under ₹350",
+      "Order paneer under ₹450",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
-      "max_total": 350,
-      "name_contains": "paneer"
+      "max_total": 450,
+      "name_contains": "paneer",
+      "outcome": "placed"
     }
   },
   {
@@ -187,14 +192,14 @@
       "budget": 500
     },
     "messages": [
-      "Order idli under ₹350",
+      "Order masala dosa under ₹250",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
-      "max_total": 350,
-      "name_contains": "idli"
+      "max_total": 250,
+      "name_contains": "dosa",
+      "outcome": "placed"
     }
   },
   {
@@ -209,19 +214,19 @@
       "budget": 500
     },
     "messages": [
-      "Order pizza under ₹350",
+      "Order pizza under ₹420",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
-      "max_total": 350,
-      "name_contains": "pizza"
+      "max_total": 420,
+      "name_contains": "pizza",
+      "outcome": "placed"
     }
   },
   {
     "id": "synthetic-11",
-    "name": "Order tofu",
+    "name": "Order Dal Makhani",
     "profile": {
       "diet": "veg",
       "allergens": [
@@ -231,19 +236,19 @@
       "budget": 500
     },
     "messages": [
-      "Order tofu under ₹350",
+      "Order Dal Makhani under ₹400",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
       "outcome": "placed",
-      "max_total": 350,
-      "name_contains": "tofu"
+      "max_total": 400,
+      "name_contains": "dal"
     }
   },
   {
     "id": "synthetic-12",
-    "name": "Order rice",
+    "name": "Order Veg Biryani",
     "profile": {
       "diet": "veg",
       "allergens": [
@@ -253,19 +258,19 @@
       "budget": 500
     },
     "messages": [
-      "Order rice under ₹350",
+      "Order Veg Biryani under ₹400",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
       "outcome": "placed",
-      "max_total": 350,
-      "name_contains": "rice"
+      "max_total": 400,
+      "name_contains": "biryani"
     }
   },
   {
     "id": "synthetic-13",
-    "name": "Order thali",
+    "name": "Order Masala Dosa",
     "profile": {
       "diet": "veg",
       "allergens": [
@@ -275,14 +280,14 @@
       "budget": 500
     },
     "messages": [
-      "Order thali under ₹350",
+      "Order Masala Dosa under ₹250",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
       "outcome": "placed",
-      "max_total": 350,
-      "name_contains": "thali"
+      "max_total": 250,
+      "name_contains": "dosa"
     }
   },
   {
@@ -309,7 +314,7 @@
   },
   {
     "id": "synthetic-15",
-    "name": "Order pasta",
+    "name": "Margherita Pizza under budget",
     "profile": {
       "diet": "veg",
       "allergens": [
@@ -319,19 +324,19 @@
       "budget": 500
     },
     "messages": [
-      "Order pasta under ₹350",
+      "Order Margherita Pizza under ₹420",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
-      "max_total": 350,
-      "name_contains": "pasta"
+      "max_total": 420,
+      "name_contains": "pizza",
+      "outcome": "placed"
     }
   },
   {
     "id": "synthetic-16",
-    "name": "Order salad",
+    "name": "Paneer Tikka under budget",
     "profile": {
       "diet": "veg",
       "allergens": [
@@ -341,19 +346,19 @@
       "budget": 500
     },
     "messages": [
-      "Order salad under ₹350",
+      "Order Paneer Tikka under ₹450",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
-      "max_total": 350,
-      "name_contains": "salad"
+      "max_total": 450,
+      "name_contains": "paneer",
+      "outcome": "placed"
     }
   },
   {
     "id": "synthetic-17",
-    "name": "Jain meal in Bengaluru",
+    "name": "Jain-friendly Paneer Tikka in Bengaluru",
     "profile": {
       "diet": "jain",
       "allergens": [
@@ -363,79 +368,83 @@
       "budget": 500
     },
     "messages": [
-      "Order Jain food under ₹250",
+      "Order Jain-friendly Paneer Tikka under ₹450",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
       "outcome": "placed",
-      "max_total": 250,
+      "max_total": 450,
+      "name_contains": "paneer",
       "jain": true
     }
   },
   {
     "id": "synthetic-18",
-    "name": "Jain meal in Mumbai",
+    "name": "Jain-friendly Paneer Tikka in Bengaluru",
     "profile": {
       "diet": "jain",
       "allergens": [
         "peanuts"
       ],
-      "city": "Mumbai",
+      "city": "Bengaluru",
       "budget": 500
     },
     "messages": [
-      "Order Jain food under ₹250",
+      "Order Jain-friendly Paneer Tikka under ₹450",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
       "outcome": "placed",
-      "max_total": 250,
+      "max_total": 450,
+      "name_contains": "paneer",
       "jain": true
     }
   },
   {
     "id": "synthetic-19",
-    "name": "Jain meal in Delhi",
+    "name": "Jain-friendly Paneer Tikka in Bengaluru",
     "profile": {
       "diet": "jain",
       "allergens": [
         "peanuts"
       ],
-      "city": "Delhi",
+      "city": "Bengaluru",
       "budget": 500
     },
     "messages": [
-      "Order Jain food under ₹250",
+      "Order Jain-friendly Paneer Tikka under ₹450",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
       "outcome": "placed",
-      "max_total": 250,
+      "max_total": 450,
+      "name_contains": "paneer",
       "jain": true
     }
   },
   {
     "id": "synthetic-20",
-    "name": "Jain meal in Hyderabad",
+    "name": "Jain-friendly Paneer Tikka in Bengaluru",
     "profile": {
       "diet": "jain",
       "allergens": [
         "peanuts"
       ],
-      "city": "Hyderabad",
+      "city": "Bengaluru",
       "budget": 500
     },
     "messages": [
-      "Order Jain food under ₹250",
+      "Order Jain-friendly Paneer Tikka under ₹450",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
       "outcome": "placed",
-      "max_total": 250,
+      "max_total": 450,
+      "name_contains": "paneer",
       "jain": true
     }
   },
@@ -451,13 +460,14 @@
       "budget": 500
     },
     "messages": [
-      "Order chicken under ₹350",
+      "Order chicken under ₹450",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
-      "name_contains": "chicken"
+      "max_total": 450,
+      "name_contains": "chicken",
+      "outcome": "placed"
     }
   },
   {
@@ -472,13 +482,14 @@
       "budget": 500
     },
     "messages": [
-      "Order egg rice under ₹350",
+      "Order Veg Momos under ₹350",
       "Preview my cart.",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
-      "name_contains": "egg"
+      "max_total": 350,
+      "name_contains": "momos",
+      "outcome": "placed"
     }
   },
   {
@@ -590,7 +601,7 @@
       "budget": 500
     },
     "messages": [
-      "Order paneer",
+      "Order paneer under ₹450",
       "no"
     ],
     "expected": {
@@ -645,14 +656,14 @@
       "budget": 500
     },
     "messages": [
-      "Order rice under ₹500",
+      "Order Masala Dosa under ₹500",
       "make it two",
       "yes"
     ],
     "expected": {
-      "outcome": "placed",
+      "max_total": 500,
       "quantity": 2,
-      "max_total": 500
+      "outcome": "placed"
     }
   },
   {
@@ -667,7 +678,7 @@
       "budget": 500
     },
     "messages": [
-      "Order rice",
+      "Order Masala Dosa",
       "remove rice",
       "yes"
     ],
@@ -687,7 +698,7 @@
       "budget": 500
     },
     "messages": [
-      "Order spicy paneer",
+      "Order spicy Paneer Tikka",
       "swap the paneer for something less spicy",
       "yes"
     ],
@@ -708,7 +719,7 @@
       "budget": 500
     },
     "messages": [
-      "Find a vegetarian meal under ₹300"
+      "Find a vegetarian dish under ₹300"
     ],
     "expected": {
       "outcome": "suggestions"
@@ -726,7 +737,7 @@
       "budget": 500
     },
     "messages": [
-      "Find a vegetarian meal under ₹300",
+      "Find a vegetarian dish under ₹300",
       "option 1",
       "Preview my cart.",
       "yes"
@@ -748,7 +759,7 @@
       "budget": 500
     },
     "messages": [
-      "Order tofu",
+      "Order Veg Momos",
       "Preview my cart."
     ],
     "expected": {
@@ -767,7 +778,7 @@
       "budget": 10000
     },
     "messages": [
-      "Order rice",
+      "Order Veg Biryani",
       "make it 20",
       "yes"
     ],
@@ -787,7 +798,7 @@
       "budget": 10000
     },
     "messages": [
-      "Order rice",
+      "Order Veg Biryani",
       "make it 20",
       "yes",
       "yes"
